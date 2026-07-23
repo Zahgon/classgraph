@@ -1,4 +1,3 @@
-
 /*
  * This file is part of ClassGraph.
  *
@@ -37,7 +36,6 @@ import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.ReadOnlyBufferException;
 import java.util.Arrays;
-
 import io.github.classgraph.Resource;
 import nonapi.io.github.classgraph.fileslice.ArraySlice;
 import nonapi.io.github.classgraph.fileslice.FileSlice;
@@ -51,10 +49,15 @@ import nonapi.io.github.classgraph.utils.StringUtils;
  * classfile format.
  */
 public class ClassfileReader implements RandomAccessReader, SequentialReader, Closeable {
-    /** The underlying resource to close when {@link ClassfileReader#close()} is called. */
+
+    /**
+     * The underlying resource to close when {@link ClassfileReader#close()} is called.
+     */
     private Resource resourceToClose;
 
-    /** If slice is deflated, a wrapper for {@link InflateInputStream}. */
+    /**
+     * If slice is deflated, a wrapper for {@link InflateInputStream}.
+     */
     private InputStream inflaterInputStream;
 
     /**
@@ -63,13 +66,19 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
      */
     private RandomAccessReader randomAccessReader;
 
-    /** Buffer. */
+    /**
+     * Buffer.
+     */
     private byte[] arr;
 
-    /** The number of bytes used in arr. */
+    /**
+     * The number of bytes used in arr.
+     */
     private int arrUsed;
 
-    /** The current read index within the slice. */
+    /**
+     * The current read index within the slice.
+     */
     private int currIdx;
 
     /**
@@ -94,7 +103,7 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
 
     /**
      * Constructor.
-     * 
+     *
      * @param slice
      *            the {@link Slice} to read.
      * @param resourceToClose
@@ -121,8 +130,7 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
                 } else {
                     // ArraySlice covers only a partial array, and this class doesn't support a starting
                     // offset, so copy the sliced part of the array to a new buffer
-                    arr = Arrays.copyOfRange(arraySlice.arr, (int) arraySlice.sliceStartPos,
-                            (int) (arraySlice.sliceStartPos + arraySlice.sliceLength));
+                    arr = Arrays.copyOfRange(arraySlice.arr, (int) arraySlice.sliceStartPos, (int) (arraySlice.sliceStartPos + arraySlice.sliceLength));
                 }
                 arrUsed = arr.length;
                 classfileLengthHint = arr.length;
@@ -137,7 +145,7 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
 
     /**
      * Constructor for reader of module {@link InputStream} (which is not deflated).
-     * 
+     *
      * @param inputStream
      *            the {@link InputStream} to read from.
      * @param resourceToClose
@@ -151,22 +159,12 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
         this.resourceToClose = resourceToClose;
     }
 
-    /**
-     * Curr pos.
-     *
-     * @return the current read position.
-     */
     public int currPos() {
-        return currIdx;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Buf.
-     *
-     * @return the buffer.
-     */
     public byte[] buf() {
-        return arr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -190,11 +188,8 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
         if (targetArrUsed > FileUtils.MAX_BUFFER_SIZE || targetArrUsed < 0 || arrUsed == maxArrLen) {
             throw new IOException("Hit 2GB limit while trying to grow buffer array");
         }
-
         // Need to read at least BUF_CHUNK_SIZE (but don't overshoot past 2GB limit)
-        final int maxNewArrUsed = (int) Math.min(Math.max(targetArrUsed, (long) (arrUsed + BUF_CHUNK_SIZE)),
-                maxArrLen);
-
+        final int maxNewArrUsed = (int) Math.min(Math.max(targetArrUsed, (long) (arrUsed + BUF_CHUNK_SIZE)), maxArrLen);
         // Double the size of the array if it's too small to contain the new chunk of bytes
         long newArrLength = arr.length;
         while (newArrLength < maxNewArrUsed) {
@@ -204,10 +199,8 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
             throw new IOException("Hit 2GB limit while trying to grow buffer array");
         }
         arr = Arrays.copyOf(arr, (int) Math.min(newArrLength, maxArrLen));
-
         // Figure out the maximum number of bytes that can be read into the array
         final int maxBytesToRead = arr.length - arrUsed;
-
         // Read a new chunk into the buffer, starting at position arrUsed
         if (inflaterInputStream != null) {
             // Read from inflater input stream
@@ -215,251 +208,137 @@ public class ClassfileReader implements RandomAccessReader, SequentialReader, Cl
             if (numRead > 0) {
                 arrUsed += numRead;
             }
-        } else /* randomAccessReader == null, so this is a (non-deflated) FileSlice */ {
+        } else /* randomAccessReader == null, so this is a (non-deflated) FileSlice */
+        {
             // Don't read past end of slice
             final int bytesToRead = Math.min(maxBytesToRead, maxArrLen - arrUsed);
             // Read bytes from FileSlice into arr
-            final int numBytesRead = randomAccessReader.read(/* srcOffset = */ arrUsed, /* dstArr = */ arr,
-                    /* dstArrStart = */ arrUsed, /* numBytes = */ bytesToRead);
+            final int numBytesRead = randomAccessReader.read(/* srcOffset = */
+            arrUsed, /* dstArr = */
+            arr, /* dstArrStart = */
+            arrUsed, /* numBytes = */
+            bytesToRead);
             if (numBytesRead > 0) {
                 arrUsed += numBytesRead;
             }
         }
-
         // Check the buffer was able to be filled to the requested position
         if (arrUsed < targetArrUsed) {
             throw new IOException("Buffer underflow");
         }
     }
 
-    /**
-     * Ensure that the given number of bytes have been read into the buffer from the beginning of the slice.
-     *
-     * @param numBytes
-     *            the number of bytes to ensure have been buffered
-     * @throws IOException
-     *             on EOF or if the bytes could not be read.
-     */
     public void bufferTo(final int numBytes) throws IOException {
-        if (numBytes > arrUsed) {
-            readTo(numBytes);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public int read(final long srcOffset, final byte[] dstArr, final int dstArrStart, final int numBytes)
-            throws IOException {
-        if (numBytes == 0) {
-            return 0;
-        }
-        final int idx = (int) srcOffset;
-        if (idx + numBytes > arrUsed) {
-            readTo(idx + numBytes);
-        }
-        final int numBytesToRead = Math.max(Math.min(numBytes, dstArr.length - dstArrStart), 0);
-        if (numBytesToRead == 0) {
-            return -1;
-        }
-        try {
-            System.arraycopy(arr, idx, dstArr, dstArrStart, numBytesToRead);
-            return numBytesToRead;
-        } catch (final IndexOutOfBoundsException e) {
-            throw new IOException("Read index out of bounds");
-        }
+    public int read(final long srcOffset, final byte[] dstArr, final int dstArrStart, final int numBytes) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public int read(final long srcOffset, final ByteBuffer dstBuf, final int dstBufStart, final int numBytes)
-            throws IOException {
-        if (numBytes == 0) {
-            return 0;
-        }
-        final int idx = (int) srcOffset;
-        if (idx + numBytes > arrUsed) {
-            readTo(idx + numBytes);
-        }
-        final int numBytesToRead = Math.max(Math.min(numBytes, dstBuf.capacity() - dstBufStart), 0);
-        if (numBytesToRead == 0) {
-            return -1;
-        }
-        try {
-            ((Buffer) dstBuf).position(dstBufStart);
-            ((Buffer) dstBuf).limit(dstBufStart + numBytesToRead);
-            dstBuf.put(arr, idx, numBytesToRead);
-            return numBytesToRead;
-        } catch (BufferUnderflowException | IndexOutOfBoundsException | ReadOnlyBufferException e) {
-            throw new IOException("Read index out of bounds");
-        }
+    public int read(final long srcOffset, final ByteBuffer dstBuf, final int dstBufStart, final int numBytes) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte readByte(final long offset) throws IOException {
-        final int idx = (int) offset;
-        if (idx + 1 > arrUsed) {
-            readTo(idx + 1);
-        }
-        return arr[idx];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedByte(final long offset) throws IOException {
-        final int idx = (int) offset;
-        if (idx + 1 > arrUsed) {
-            readTo(idx + 1);
-        }
-        return arr[idx] & 0xff;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public short readShort(final long offset) throws IOException {
-        return (short) readUnsignedShort(offset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedShort(final long offset) throws IOException {
-        final int idx = (int) offset;
-        if (idx + 2 > arrUsed) {
-            readTo(idx + 2);
-        }
-        return ((arr[idx] & 0xff) << 8) //
-                | (arr[idx + 1] & 0xff);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readInt(final long offset) throws IOException {
-        final int idx = (int) offset;
-        if (idx + 4 > arrUsed) {
-            readTo(idx + 4);
-        }
-        return ((arr[idx] & 0xff) << 24) //
-                | ((arr[idx + 1] & 0xff) << 16) //
-                | ((arr[idx + 2] & 0xff) << 8) //
-                | (arr[idx + 3] & 0xff);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readUnsignedInt(final long offset) throws IOException {
-        return readInt(offset) & 0xffffffffL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readLong(final long offset) throws IOException {
-        final int idx = (int) offset;
-        if (idx + 8 > arrUsed) {
-            readTo(idx + 8);
-        }
-        return ((arr[idx] & 0xffL) << 56) //
-                | ((arr[idx + 1] & 0xffL) << 48) //
-                | ((arr[idx + 2] & 0xffL) << 40) //
-                | ((arr[idx + 3] & 0xffL) << 32) //
-                | ((arr[idx + 4] & 0xffL) << 24) //
-                | ((arr[idx + 5] & 0xffL) << 16) //
-                | ((arr[idx + 6] & 0xffL) << 8) //
-                | (arr[idx + 7] & 0xffL);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte readByte() throws IOException {
-        final byte val = readByte(currIdx);
-        currIdx++;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedByte() throws IOException {
-        final int val = readUnsignedByte(currIdx);
-        currIdx++;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public short readShort() throws IOException {
-        final short val = readShort(currIdx);
-        currIdx += 2;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedShort() throws IOException {
-        final int val = readUnsignedShort(currIdx);
-        currIdx += 2;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readInt() throws IOException {
-        final int val = readInt(currIdx);
-        currIdx += 4;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readUnsignedInt() throws IOException {
-        final long val = readUnsignedInt(currIdx);
-        currIdx += 4;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readLong() throws IOException {
-        final long val = readLong(currIdx);
-        currIdx += 8;
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void skip(final int bytesToSkip) throws IOException {
-        if (bytesToSkip < 0) {
-            throw new IllegalArgumentException("Tried to skip a negative number of bytes");
-        }
-        final int idx = currIdx;
-        if (idx + bytesToSkip > arrUsed) {
-            readTo(idx + bytesToSkip);
-        }
-        currIdx += bytesToSkip;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String readString(final long offset, final int numBytes, final boolean replaceSlashWithDot,
-            final boolean stripLSemicolon) throws IOException {
-        final int idx = (int) offset;
-        if (idx + numBytes > arrUsed) {
-            readTo(idx + numBytes);
-        }
-        return StringUtils.readString(arr, idx, numBytes, replaceSlashWithDot, stripLSemicolon);
+    public String readString(final long offset, final int numBytes, final boolean replaceSlashWithDot, final boolean stripLSemicolon) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String readString(final int numBytes, final boolean replaceSlashWithDot, final boolean stripLSemicolon)
-            throws IOException {
-        final String val = StringUtils.readString(arr, currIdx, numBytes, replaceSlashWithDot, stripLSemicolon);
-        currIdx += numBytes;
-        return val;
+    public String readString(final int numBytes, final boolean replaceSlashWithDot, final boolean stripLSemicolon) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String readString(final long offset, final int numBytes) throws IOException {
-        return readString(offset, numBytes, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String readString(final int numBytes) throws IOException {
-        return readString(numBytes, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        try {
-            if (inflaterInputStream != null) {
-                inflaterInputStream.close();
-                inflaterInputStream = null;
-            }
-            if (resourceToClose != null) {
-                resourceToClose.close();
-                resourceToClose = null;
-            }
-        } catch (final Exception e) {
-            // Ignore
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,9 +30,14 @@ package io.github.classgraph;
 
 import java.util.Collection;
 
-/** A list of {@link ModuleInfo} objects. */
+/**
+ * A list of {@link ModuleInfo} objects.
+ */
 public class ModuleInfoList extends MappableInfoList<ModuleInfo> {
-    /** serialVersionUID */
+
+    /**
+     * serialVersionUID
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -63,13 +68,13 @@ public class ModuleInfoList extends MappableInfoList<ModuleInfo> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Filter an {@link ModuleInfoList} using a predicate mapping an {@link ModuleInfo} object to a boolean,
      * producing another {@link ModuleInfoList} for all items in the list for which the predicate is true.
      */
     @FunctionalInterface
     public interface ModuleInfoFilter {
+
         /**
          * Whether or not to allow an {@link ModuleInfo} list item through the filter.
          *
@@ -81,21 +86,7 @@ public class ModuleInfoList extends MappableInfoList<ModuleInfo> {
         boolean accept(ModuleInfo moduleInfo);
     }
 
-    /**
-     * Find the subset of the {@link ModuleInfo} objects in this list for which the given filter predicate is true.
-     *
-     * @param filter
-     *            The {@link ModuleInfoFilter} to apply.
-     * @return The subset of the {@link ModuleInfo} objects in this list for which the given filter predicate is
-     *         true.
-     */
     public ModuleInfoList filter(final ModuleInfoFilter filter) {
-        final ModuleInfoList moduleInfoFiltered = new ModuleInfoList();
-        for (final ModuleInfo resource : this) {
-            if (filter.accept(resource)) {
-                moduleInfoFiltered.add(resource);
-            }
-        }
-        return moduleInfoFiltered;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

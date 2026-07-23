@@ -32,19 +32,32 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
-
 import nonapi.io.github.classgraph.fileslice.Slice;
 import nonapi.io.github.classgraph.scanspec.AcceptReject.AcceptRejectLeafname;
 
-/** A zipfile slice (a sub-range of bytes within a PhysicalZipFile. */
+/**
+ * A zipfile slice (a sub-range of bytes within a PhysicalZipFile.
+ */
 public class ZipFileSlice {
-    /** The parent slice, or null if this is the toplevel slice (the whole zipfile). */
+
+    /**
+     * The parent slice, or null if this is the toplevel slice (the whole zipfile).
+     */
     private final ZipFileSlice parentZipFileSlice;
-    /** The underlying physical zipfile. */
+
+    /**
+     * The underlying physical zipfile.
+     */
     protected final PhysicalZipFile physicalZipFile;
-    /** For the toplevel zipfile slice, the zipfile path; For nested slices, the name/path of the zipfile entry. */
+
+    /**
+     * For the toplevel zipfile slice, the zipfile path; For nested slices, the name/path of the zipfile entry.
+     */
     private final String pathWithinParentZipFileSlice;
-    /** The {@link Slice} containing the zipfile. */
+
+    /**
+     * The {@link Slice} containing the zipfile.
+     */
     public Slice slice;
 
     /**
@@ -106,38 +119,16 @@ public class ZipFileSlice {
         this.pathWithinParentZipFileSlice = other.pathWithinParentZipFileSlice;
     }
 
-    /**
-     * Check whether this zipfile slice and all of its parent slices are accepted and not rejected in the jarfile
-     * accept/reject criteria.
-     *
-     * @param jarAcceptReject
-     *            the jar accept/reject criteria
-     * @return true if this zipfile slice and all of its parent slices are accepted and not rejected in the jarfile
-     *         accept/reject criteria.
-     */
     public boolean isAcceptedAndNotRejected(final AcceptRejectLeafname jarAcceptReject) {
-        return jarAcceptReject.isAcceptedAndNotRejected(pathWithinParentZipFileSlice) //
-                && (parentZipFileSlice == null || parentZipFileSlice.isAcceptedAndNotRejected(jarAcceptReject));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the parent ZipFileslice, or return null if this is a toplevel slice (i.e. if this slice wraps an entire
-     * physical zipfile).
-     * 
-     * @return the parent ZipFileslice, or null if this is a toplevel slice.
-     */
     public ZipFileSlice getParentZipFileSlice() {
-        return parentZipFileSlice;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the slice (either the entry name/path within the parent zipfile slice, or the path of the
-     * physical zipfile if this slice is a toplevel slice (i.e. if this slice wraps an entire physical zipfile).
-     * 
-     * @return the name of the slice.
-     */
     public String getPathWithinParentZipFileSlice() {
-        return pathWithinParentZipFileSlice;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -156,35 +147,12 @@ public class ZipFileSlice {
         buf.append(pathWithinParentZipFileSlice);
     }
 
-    /**
-     * Get the path of this zipfile slice, e.g. "/path/to/jarfile.jar!/nestedjar1.jar".
-     *
-     * @return the path of this zipfile slice.
-     */
     public String getPath() {
-        final StringBuilder buf = new StringBuilder();
-        appendPath(buf);
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the physical {@link File} that this ZipFileSlice is a slice of.
-     *
-     * @return the physical {@link File} that this ZipFileSlice is a slice of, or null if this file was downloaded
-     *         from a URL directly to RAM.
-     */
     public File getPhysicalFile() {
-        final Path path = physicalZipFile.getPath();
-        if (path != null) {
-            try {
-                return path.toFile();
-            } catch (final UnsupportedOperationException e) {
-                // Filesystem supports the Path API but not the File API
-                return null;
-            }
-        } else {
-            return physicalZipFile.getFile();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -192,15 +160,7 @@ public class ZipFileSlice {
      */
     @Override
     public boolean equals(final Object o) {
-        if (o == this) {
-            return true;
-        } else if (!(o instanceof ZipFileSlice)) {
-            return false;
-        } else {
-            final ZipFileSlice other = (ZipFileSlice) o;
-            return Objects.equals(physicalZipFile, other.physicalZipFile) && Objects.equals(slice, other.slice)
-                    && Objects.equals(pathWithinParentZipFileSlice, other.pathWithinParentZipFileSlice);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -208,7 +168,7 @@ public class ZipFileSlice {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(physicalZipFile, slice, pathWithinParentZipFileSlice);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -216,13 +176,6 @@ public class ZipFileSlice {
      */
     @Override
     public String toString() {
-        final String path = getPath();
-        String fileStr = physicalZipFile.getPath() == null ? null : physicalZipFile.getPath().toString();
-        if (fileStr == null) {
-            fileStr = physicalZipFile.getFile() == null ? null : physicalZipFile.getFile().toString();
-        }
-        return "[" + (fileStr != null && !fileStr.equals(path) ? path + " -> " + fileStr : path) + " ; byte range: "
-                + slice.sliceStartPos + ".." + (slice.sliceStartPos + slice.sliceLength) + " / "
-                + physicalZipFile.length() + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

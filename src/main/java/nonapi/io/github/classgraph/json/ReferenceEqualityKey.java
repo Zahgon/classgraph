@@ -37,7 +37,9 @@ package nonapi.io.github.classgraph.json;
  */
 public class ReferenceEqualityKey<K> {
 
-    /** The wrapped key. */
+    /**
+     * The wrapped key.
+     */
     private final K wrappedKey;
 
     /**
@@ -50,13 +52,8 @@ public class ReferenceEqualityKey<K> {
         this.wrappedKey = wrappedKey;
     }
 
-    /**
-     * Get the wrapped key.
-     *
-     * @return the wrapped key.
-     */
     public K get() {
-        return wrappedKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,10 +66,7 @@ public class ReferenceEqualityKey<K> {
      */
     @Override
     public int hashCode() {
-        final K key = wrappedKey;
-        // Don't call key.hashCode(), because that can be an expensive (deep) hashing method,
-        // e.g. for ByteBuffer, it is based on the entire contents of the buffer
-        return key == null ? 0 : System.identityHashCode(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,12 +81,7 @@ public class ReferenceEqualityKey<K> {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof ReferenceEqualityKey)) {
-            return false;
-        }
-        return wrappedKey == ((ReferenceEqualityKey<?>) obj).wrappedKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,7 +94,6 @@ public class ReferenceEqualityKey<K> {
      */
     @Override
     public String toString() {
-        final K key = wrappedKey;
-        return key == null ? "null" : key.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

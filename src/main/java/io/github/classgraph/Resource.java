@@ -41,7 +41,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 import java.util.zip.ZipEntry;
-
 import nonapi.io.github.classgraph.fileslice.reader.ClassfileReader;
 import nonapi.io.github.classgraph.utils.LogNode;
 import nonapi.io.github.classgraph.utils.URLPathEncoder;
@@ -51,19 +50,30 @@ import nonapi.io.github.classgraph.utils.URLPathEncoder;
  * classpath element or module.
  */
 public abstract class Resource implements Closeable, Comparable<Resource> {
-    /** The classpath element this resource was obtained from. */
+
+    /**
+     * The classpath element this resource was obtained from.
+     */
     private final ClasspathElement classpathElement;
 
-    /** The input stream, or null. */
+    /**
+     * The input stream, or null.
+     */
     protected InputStream inputStream;
 
-    /** The byte buffer, or null. */
+    /**
+     * The byte buffer, or null.
+     */
     protected ByteBuffer byteBuffer;
 
-    /** The length, or -1L for unknown. */
+    /**
+     * The length, or -1L for unknown.
+     */
     protected long length;
 
-    /** The cached result of toString(). */
+    /**
+     * The cached result of toString().
+     */
     private String toString;
 
     /**
@@ -73,7 +83,6 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
     LogNode scanLog;
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Constructor.
      *
@@ -88,7 +97,6 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Convert a URI to URL, catching "jrt:" URIs as invalid.
      *
@@ -104,121 +112,42 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
         } catch (final IllegalArgumentException | MalformedURLException e) {
             if (uri.getScheme().equals("jrt")) {
                 // Currently URL cannot handle the "jrt:" scheme, used by system modules.
-                throw new IllegalArgumentException("Could not create URL from URI with \"jrt:\" scheme "
-                        + "(\"jrt:\" is not supported by the URL class without a custom URL protocol handler): "
-                        + uri);
+                throw new IllegalArgumentException("Could not create URL from URI with \"jrt:\" scheme " + "(\"jrt:\" is not supported by the URL class without a custom URL protocol handler): " + uri);
             } else {
                 throw new IllegalArgumentException("Could not create URL from URI: " + uri + " -- " + e);
             }
         }
     }
 
-    /**
-     * Get the {@link URI} representing the resource's location.
-     *
-     * @return A {@link URI} representing the resource's location.
-     * @throws IllegalArgumentException
-     *             the resource was obtained from a module and the module's location URI is null.
-     */
     public URI getURI() {
-        final URI locationURI = getClasspathElementURI();
-        final String locationURIStr = locationURI.toString();
-        final String resourcePath = getPathRelativeToClasspathElement();
-        // Check if this is a directory-based module (location URI will end in "/")
-        final boolean isDir = locationURIStr.endsWith("/");
-        try {
-            return new URI(
-                    (isDir || locationURIStr.startsWith("jar:") || locationURIStr.startsWith("jrt:") ? "" : "jar:")
-                            + locationURIStr + (isDir ? "" : locationURIStr.startsWith("jrt:") ? "/" : "!/")
-                            + URLPathEncoder.encodePath(resourcePath));
-        } catch (final URISyntaxException e) {
-            throw new IllegalArgumentException("Could not form URL for classpath element: " + locationURIStr
-                    + " ; path: " + resourcePath + " : " + e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link URL} representing the resource's location. Use {@link #getURI()} instead if the resource may
-     * have come from a system module, or if this is a jlink'd runtime image, since "jrt:" URI schemes used by
-     * system modules and jlink'd runtime images are not supported by {@link URL}, and this will cause
-     * {@link IllegalArgumentException} to be thrown.
-     *
-     * @return A {@link URL} representing the resource's location.
-     * @throws IllegalArgumentException
-     *             if the resource was obtained from a system module or jlink'd runtime image with a "jrt:" location
-     *             URI, or the resource was obtained from a module and the module's location URI is null
-     */
     public URL getURL() {
-        return uriToURL(getURI());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link URI} of the classpath element or module that this resource was obtained from.
-     *
-     * @return The {@link URL} of the classpath element or module that this resource was found within.
-     * @throws IllegalArgumentException
-     *             if the classpath element does not have a valid URI (e.g. for modules whose location URI is null).
-     */
     public URI getClasspathElementURI() {
-        return classpathElement.getURI();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link URL} of the classpath element or module that this resource was obtained from. Use
-     * {@link #getClasspathElementURI()} instead if the resource may have come from a system module, or if this is a
-     * jlink'd runtime image, since "jrt:" URI schemes used by system modules and jlink'd runtime images are not
-     * supported by {@link URL}, and this will cause {@link IllegalArgumentException} to be thrown.
-     *
-     * @return The {@link URL} of the classpath element or module that this resource was found within.
-     * @throws IllegalArgumentException
-     *             if the resource was obtained from a system module or jlink'd runtime image with a "jrt:" location
-     *             URI, or the resource was obtained from a module and the module's location URI is null.
-     */
     public URL getClasspathElementURL() {
-        return uriToURL(getClasspathElementURI());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the classpath element {@link File}.
-     *
-     * @return The {@link File} for the classpath element package root dir or jar that this {@link Resource} was
-     *         found within, or null if this {@link Resource} was found in a module backed by a "jrt:" URI, or a
-     *         module with an unknown location. May also return null if the classpath element was an http/https URL,
-     *         and the jar was downloaded directly to RAM, rather than to a temp file on disk (e.g. if the temp dir
-     *         is not writeable).
-     */
     public File getClasspathElementFile() {
-        return classpathElement.getFile();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the The {@link ModuleRef} for the module that this {@link Resource} was found within.
-     *
-     * @return The {@link ModuleRef} for the module that this {@link Resource} was found within, as a
-     *         {@link ModuleRef}, or null if this {@link Resource} was found in a directory or jar in the classpath.
-     */
     public ModuleRef getModuleRef() {
-        return classpathElement instanceof ClasspathElementModule
-                ? ((ClasspathElementModule) classpathElement).moduleRef
-                : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method to get the content of this {@link Resource} as a String. Assumes UTF8 encoding. (Calls
-     * {@link #close()} after completion.)
-     *
-     * @return the content of this {@link Resource} as a String.
-     * @throws IOException
-     *             If an I/O exception occurred.
-     */
     public String getContentAsString() throws IOException {
-        final String content = new String(load(), StandardCharsets.UTF_8);
-        close();
-        return content;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Get the path of this classpath resource relative to the package root.
      *
@@ -230,20 +159,11 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     public abstract String getPath();
 
-    /**
-     * Get the full path of this classpath resource relative to the root of the classpath element.
-     *
-     * @return the full path of this classpath resource within the classpath element. For example, will return the
-     *         full path of {@code "BOOT-INF/classes/com/xyz/resource.xml"} or
-     *         {@code "META-INF/versions/11/com/xyz/resource.xml"}, not {@code "com/xyz/resource.xml"}.
-     */
     public String getPathRelativeToClasspathElement() {
-        // Only overridden for jars
-        return getPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Open an {@link InputStream} for a classpath resource. Make sure you call {@link Resource#close()} when you
      * are finished with the {@link InputStream}, so that the {@link InputStream} is closed.
@@ -265,26 +185,8 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     public abstract ByteBuffer read() throws IOException;
 
-    /**
-     * Open a {@link ByteBuffer} for a classpath resource, and wrap it in a {@link CloseableByteBuffer} instance,
-     * which implements the {@link Closeable#close()} method to free the underlying {@link ByteBuffer} when
-     * {@link CloseableByteBuffer#close()} is called, by automatically calling {@link Resource#close()}.
-     * 
-     * <p>
-     * Call {@link CloseableByteBuffer#getByteBuffer()} on the returned instance to access the underlying
-     * {@link ByteBuffer}.
-     *
-     * @return The allocated or mapped {@link ByteBuffer} for the resource file content.
-     * @throws IOException
-     *             If the resource could not be read.
-     */
     public CloseableByteBuffer readCloseable() throws IOException {
-        return new CloseableByteBuffer(read(), new Runnable() {
-            @Override
-            public void run() {
-                close();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -307,16 +209,8 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     abstract ClassfileReader openClassfile() throws IOException;
 
-    /**
-     * Get the length of the resource.
-     *
-     * @return The length of the resource. This only reliably returns a valid value after calling {@link #open()},
-     *         {@link #read()}, or {@link #load()} (and for {@link #open()}, only if the underlying jarfile has
-     *         length information for corresponding {@link ZipEntry} -- some jarfiles may not have length
-     *         information in their zip entries). Returns -1L if the length is unknown.
-     */
     public long getLength() {
-        return length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -324,7 +218,7 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      * directory entry, if this resource is a file on disk, or from the zipfile central directory, if this resource
      * is a zipfile entry. Timestamps are not available for resources obtained from system modules or jlink'd
      * modules.
-     * 
+     *
      * <p>
      * Note: The ZIP format has no notion of timezone, so timestamps are only meaningful if it is known what
      * timezone they were created in. We arbitrarily assume that zipfile timestamps are in the UTC timezone. This
@@ -347,19 +241,9 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
     public abstract Set<PosixFilePermission> getPosixFilePermissions();
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get a string representation of the resource's location (as a URL string).
-     *
-     * @return the resource location as a URL String.
-     */
     @Override
     public String toString() {
-        if (toString != null) {
-            return toString;
-        } else {
-            return toString = getURI().toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -372,7 +256,7 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     @Override
     public int hashCode() {
-        return toString().hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -387,12 +271,7 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof Resource)) {
-            return false;
-        }
-        return this.toString().equals(obj.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -407,22 +286,12 @@ public abstract class Resource implements Closeable, Comparable<Resource> {
      */
     @Override
     public int compareTo(final Resource o) {
-        return toString().compareTo(o.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Close the underlying InputStream, or release/unmap the underlying ByteBuffer. */
     @Override
     public void close() {
-        // Override in subclasses, and call super.close(), then at end, markAsClosed()
-        if (inputStream != null) {
-            try {
-                inputStream.close();
-            } catch (final IOException e) {
-                // Ignore
-            }
-            inputStream = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

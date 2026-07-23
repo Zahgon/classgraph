@@ -34,13 +34,20 @@ import nonapi.io.github.classgraph.types.ParseException;
  * Stores the type descriptor of a {@code Class<?>}, as found in an annotation parameter value.
  */
 public class AnnotationClassRef extends ScanResultObject {
-    /** The type descriptor str. */
+
+    /**
+     * The type descriptor str.
+     */
     private String typeDescriptorStr;
 
-    /** The type signature. */
+    /**
+     * The type signature.
+     */
     private transient TypeSignature typeSignature;
 
-    /** The class name. */
+    /**
+     * The class name.
+     */
     private transient String className;
 
     /**
@@ -62,14 +69,8 @@ public class AnnotationClassRef extends ScanResultObject {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the name of the referenced class.
-     *
-     * @return The name of the referenced class.
-     */
     public String getName() {
-        return getClassName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -83,7 +84,8 @@ public class AnnotationClassRef extends ScanResultObject {
             try {
                 // There can't be any type variables to resolve in ClassRefTypeSignature,
                 // BaseTypeSignature or ArrayTypeSignature, so just set definingClassName to null
-                typeSignature = TypeSignature.parse(typeDescriptorStr, /* definingClassName = */ null);
+                typeSignature = TypeSignature.parse(typeDescriptorStr, /* definingClassName = */
+                null);
                 typeSignature.setScanResult(scanResult);
             } catch (final ParseException e) {
                 throw new IllegalArgumentException(e);
@@ -92,77 +94,28 @@ public class AnnotationClassRef extends ScanResultObject {
         return typeSignature;
     }
 
-    /**
-     * Loads the referenced class, returning a {@code Class<?>} reference for the referenced class.
-     * 
-     * @param ignoreExceptions
-     *            if true, ignore exceptions and instead return null if the class could not be loaded.
-     * @return The {@code Class<?>} reference for the referenced class.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded and ignoreExceptions was false.
-     */
     @Override
     public Class<?> loadClass(final boolean ignoreExceptions) {
-        getTypeSignature();
-        if (typeSignature instanceof BaseTypeSignature) {
-            return ((BaseTypeSignature) typeSignature).getType();
-        } else if (typeSignature instanceof ClassRefTypeSignature) {
-            return typeSignature.loadClass(ignoreExceptions);
-        } else if (typeSignature instanceof ArrayTypeSignature) {
-            return typeSignature.loadClass(ignoreExceptions);
-        } else {
-            throw new IllegalArgumentException("Got unexpected type " + typeSignature.getClass().getName()
-                    + " for ref type signature: " + typeDescriptorStr);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Loads the referenced class, returning a {@code Class<?>} reference for the referenced class.
-     * 
-     * @return The {@code Class<?>} reference for the referenced class.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded.
-     */
     @Override
     public Class<?> loadClass() {
-        return loadClass(/* ignoreExceptions = */ false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see io.github.classgraph.ScanResultObject#getClassName()
      */
     @Override
     protected String getClassName() {
-        if (className == null) {
-            getTypeSignature();
-            if (typeSignature instanceof BaseTypeSignature) {
-                className = ((BaseTypeSignature) typeSignature).getTypeStr();
-            } else if (typeSignature instanceof ClassRefTypeSignature) {
-                className = ((ClassRefTypeSignature) typeSignature).getFullyQualifiedClassName();
-            } else if (typeSignature instanceof ArrayTypeSignature) {
-                className = typeSignature.getClassName();
-            } else {
-                throw new IllegalArgumentException("Got unexpected type " + typeSignature.getClass().getName()
-                        + " for ref type signature: " + typeDescriptorStr);
-            }
-        }
-        return className;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the class info.
-     *
-     * @return The {@link ClassInfo} object for the referenced class, or null if the referenced class was not
-     *         encountered during scanning (i.e. if no ClassInfo object was created for the class during scanning).
-     *         N.B. even if this method returns null, {@link #loadClass()} may be able to load the referenced class
-     *         by name.
-     */
     @Override
     public ClassInfo getClassInfo() {
-        getTypeSignature();
-        return typeSignature.getClassInfo();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -170,20 +123,16 @@ public class AnnotationClassRef extends ScanResultObject {
      */
     @Override
     void setScanResult(final ScanResult scanResult) {
-        super.setScanResult(scanResult);
-        if (typeSignature != null) {
-            typeSignature.setScanResult(scanResult);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Object#hashCode()
      */
     @Override
     public int hashCode() {
-        return getTypeSignature().hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -191,30 +140,11 @@ public class AnnotationClassRef extends ScanResultObject {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof AnnotationClassRef)) {
-            return false;
-        }
-        return getTypeSignature().equals(((AnnotationClassRef) obj).getTypeSignature());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void toString(final boolean useSimpleNames, final StringBuilder buf) {
-        // More recent versions of Annotation::toString() have dropped the "class"/"interface" prefix,
-        // and added ".class" to the end of the class reference (which does not actually match the
-        // annotation source syntax...)
-
-        //        String prefix = "class ";
-        //        if (scanResult != null) {
-        //            final ClassInfo ci = getClassInfo();
-        //            // The JDK uses "interface" for both interfaces and annotations in Annotation::toString
-        //            if (ci != null && ci.isInterfaceOrAnnotation()) {
-        //                prefix = "interface ";
-        //            }
-        //        }
-
-        /* prefix + */
-        buf.append(getTypeSignature().toString(useSimpleNames)).append(".class");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

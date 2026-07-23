@@ -40,7 +40,6 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
-
 import io.github.classgraph.ClassGraph;
 import nonapi.io.github.classgraph.classpath.SystemJarFinder;
 
@@ -49,13 +48,16 @@ import nonapi.io.github.classgraph.classpath.SystemJarFinder;
  * retain a sane order. The order may also be made deterministic by specifying a sort key for log entries.
  */
 public final class LogNode {
+
     // Mitigate log4j2 vulnerability (CVE-2021-44228), in case log4j is added to the classpath as the logger
     // https://blog.cloudflare.com/inside-the-log4j2-vulnerability-cve-2021-44228/
     static {
         System.getProperties().setProperty("log4j2.formatMsgNoLookups", "true");
     }
 
-    /** The logger. */
+    /**
+     * The logger.
+     */
     private static final Logger log = Logger.getLogger(ClassGraph.class.getName());
 
     /**
@@ -63,50 +65,63 @@ public final class LogNode {
      */
     private final long timeStampNano = System.nanoTime();
 
-    /** The timestamp at which the log node was created, in epoch millis. */
+    /**
+     * The timestamp at which the log node was created, in epoch millis.
+     */
     private final long timeStampMillis = System.currentTimeMillis();
 
-    /** The log message. */
+    /**
+     * The log message.
+     */
     private final String msg;
 
-    /** The stacktrace, if this log entry was due to an exception. */
+    /**
+     * The stacktrace, if this log entry was due to an exception.
+     */
     private String stackTrace;
 
-    /** The time between when this log entry was created and addElapsedTime() was called. */
+    /**
+     * The time between when this log entry was created and addElapsedTime() was called.
+     */
     private long elapsedTimeNanos;
 
-    /** The parent LogNode. */
+    /**
+     * The parent LogNode.
+     */
     private LogNode parent;
 
-    /** The child nodes of this log node. */
+    /**
+     * The child nodes of this log node.
+     */
     private final Map<String, LogNode> children = new ConcurrentSkipListMap<>();
 
-    /** The sort key prefix for deterministic ordering of log entries. */
+    /**
+     * The sort key prefix for deterministic ordering of log entries.
+     */
     private final String sortKeyPrefix;
 
-    /** The sort key suffix for this log entry, used to make sort keys unique. */
+    /**
+     * The sort key suffix for this log entry, used to make sort keys unique.
+     */
     private static AtomicInteger sortKeyUniqueSuffix = new AtomicInteger(0);
 
-    /** The date/time formatter (not threadsafe). */
-    private static final SimpleDateFormat dateTimeFormatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZZ",
-            Locale.US);
-
-    /** The elapsed time formatter. */
-    private static final DecimalFormat nanoFormatter = new DecimalFormat("0.000000");
-
-    /** If true, log entries are output in realtime, as well as added to the LogNode tree. */
-    private static boolean logInRealtime;
+    /**
+     * The date/time formatter (not threadsafe).
+     */
+    private static final SimpleDateFormat dateTimeFormatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZZ", Locale.US);
 
     /**
-     * If logInRealtime is true, log entries are output in realtime, as well as added to the LogNode tree. This can
-     * help debug situations where log info is never shown, e.g. deadlocks, or where you need to show the log info
-     * right up to the point where you hit a breakpoint.
-     *
-     * @param logInRealtime
-     *            whether to log in realtime
+     * The elapsed time formatter.
      */
+    private static final DecimalFormat nanoFormatter = new DecimalFormat("0.000000");
+
+    /**
+     * If true, log entries are output in realtime, as well as added to the LogNode tree.
+     */
+    private static boolean logInRealtime;
+
     public static void logInRealtime(final boolean logInRealtime) {
-        LogNode.logInRealtime = logInRealtime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -122,8 +137,7 @@ public final class LogNode {
      * @param exception
      *            the exception that was thrown
      */
-    private LogNode(final String sortKey, final String msg, final long elapsedTimeNanos,
-            final Throwable exception) {
+    private LogNode(final String sortKey, final String msg, final long elapsedTimeNanos, final Throwable exception) {
         this.sortKeyPrefix = sortKey;
         this.msg = msg;
         this.elapsedTimeNanos = elapsedTimeNanos;
@@ -139,9 +153,13 @@ public final class LogNode {
         }
     }
 
-    /** Create a toplevel log node. */
+    /**
+     * Create a toplevel log node.
+     */
     public LogNode() {
-        this("", "", /* elapsedTimeNanos = */ -1L, /* exception = */ null);
+        this("", "", /* elapsedTimeNanos = */
+        -1L, /* exception = */
+        null);
         this.log("ClassGraph version " + VersionFinder.getVersion());
         logJavaInfo();
     }
@@ -150,11 +168,8 @@ public final class LogNode {
      * Log the Java version and the JRE paths that were found.
      */
     private void logJavaInfo() {
-        log("Operating system: " + VersionFinder.getProperty("os.name") + " "
-                + VersionFinder.getProperty("os.version") + " " + VersionFinder.getProperty("os.arch"));
-        log("Java version: " + VersionFinder.getProperty("java.version") + " / "
-                + VersionFinder.getProperty("java.runtime.version") + " ("
-                + VersionFinder.getProperty("java.vendor") + ")");
+        log("Operating system: " + VersionFinder.getProperty("os.name") + " " + VersionFinder.getProperty("os.version") + " " + VersionFinder.getProperty("os.arch"));
+        log("Java version: " + VersionFinder.getProperty("java.version") + " / " + VersionFinder.getProperty("java.runtime.version") + " (" + VersionFinder.getProperty("java.vendor") + ")");
         log("Java home: " + VersionFinder.getProperty("java.home"));
         final String jreRtJarPath = SystemJarFinder.getJreRtJarPath();
         if (jreRtJarPath != null) {
@@ -174,8 +189,7 @@ public final class LogNode {
      * @param buf
      *            the buf
      */
-    private void appendLine(final String timeStampStr, final int indentLevel, final String line,
-            final StringBuilder buf) {
+    private void appendLine(final String timeStampStr, final int indentLevel, final String line, final StringBuilder buf) {
         buf.append(timeStampStr);
         buf.append('\t');
         buf.append(ClassGraph.class.getSimpleName());
@@ -206,13 +220,9 @@ public final class LogNode {
         synchronized (dateTimeFormatter) {
             timeStampStr = dateTimeFormatter.format(cal.getTime());
         }
-
         if (msg != null && !msg.isEmpty()) {
-            appendLine(timeStampStr, indentLevel,
-                    elapsedTimeNanos > 0L
-                            ? msg + " (took " + nanoFormatter.format(elapsedTimeNanos * 1e-9) + " sec)" //
-                            : msg,
-                    buf);
+            appendLine(timeStampStr, indentLevel, elapsedTimeNanos > 0L ? //
+            msg + " (took " + nanoFormatter.format(elapsedTimeNanos * 1e-9) + " sec)" : msg, buf);
         }
         if (stackTrace != null && !stackTrace.isEmpty()) {
             final String[] parts = stackTrace.split("\n");
@@ -220,34 +230,19 @@ public final class LogNode {
                 appendLine(timeStampStr, indentLevel, part, buf);
             }
         }
-
         for (final Entry<String, LogNode> ent : children.entrySet()) {
             final LogNode child = ent.getValue();
             child.toString(indentLevel + 1, buf);
         }
     }
 
-    /**
-     * Build the log output. Call this on the toplevel log node.
-     *
-     * @return the string
-     */
     @Override
     public String toString() {
-        // DateTimeFormatter is not threadsafe
-        synchronized (dateTimeFormatter) {
-            final StringBuilder buf = new StringBuilder();
-            toString(0, buf);
-            return buf.toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Call this once the work corresponding with a given log entry has completed if you want to show the time taken
-     * after the log entry.
-     */
     public void addElapsedTime() {
-        elapsedTimeNanos = System.nanoTime() - timeStampNano;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -263,10 +258,8 @@ public final class LogNode {
      *            the exception that was thrown
      * @return the log node
      */
-    private LogNode addChild(final String sortKey, final String msg, final long elapsedTimeNanos,
-            final Throwable exception) {
-        final String newSortKey = sortKeyPrefix + "\t" + (sortKey == null ? "" : sortKey) + "\t"
-                + String.format("%09d", sortKeyUniqueSuffix.getAndIncrement());
+    private LogNode addChild(final String sortKey, final String msg, final long elapsedTimeNanos, final Throwable exception) {
+        final String newSortKey = sortKeyPrefix + "\t" + (sortKey == null ? "" : sortKey) + "\t" + String.format("%09d", sortKeyUniqueSuffix.getAndIncrement());
         final LogNode newChild = new LogNode(newSortKey, msg, elapsedTimeNanos, exception);
         newChild.parent = this;
         // Make the sort key unique, so that log entries are not clobbered if keys are reused; increment unique
@@ -301,157 +294,47 @@ public final class LogNode {
         return addChild("", "", -1L, exception);
     }
 
-    /**
-     * Add a log entry with sort key for deterministic ordering.
-     * 
-     * @param sortKey
-     *            The sort key for the log entry.
-     * @param msg
-     *            The message.
-     * @param elapsedTimeNanos
-     *            The elapsed time.
-     * @param e
-     *            The {@link Throwable} that was thrown.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String sortKey, final String msg, final long elapsedTimeNanos, final Throwable e) {
-        return addChild(sortKey, msg, elapsedTimeNanos).addChild(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry with sort key for deterministic ordering.
-     * 
-     * @param sortKey
-     *            The sort key for the log entry.
-     * @param msg
-     *            The message.
-     * @param elapsedTimeNanos
-     *            The elapsed time.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String sortKey, final String msg, final long elapsedTimeNanos) {
-        return addChild(sortKey, msg, elapsedTimeNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry with sort key for deterministic ordering.
-     * 
-     * @param sortKey
-     *            The sort key for the log entry.
-     * @param msg
-     *            The message.
-     * @param e
-     *            The {@link Throwable} that was thrown.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String sortKey, final String msg, final Throwable e) {
-        return addChild(sortKey, msg, -1L).addChild(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry with sort key for deterministic ordering.
-     * 
-     * @param sortKey
-     *            The sort key for the log entry.
-     * @param msg
-     *            The message.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String sortKey, final String msg) {
-        return addChild(sortKey, msg, -1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry.
-     * 
-     * @param msg
-     *            The message.
-     * @param elapsedTimeNanos
-     *            The elapsed time.
-     * @param e
-     *            The {@link Throwable} that was thrown.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String msg, final long elapsedTimeNanos, final Throwable e) {
-        return addChild("", msg, elapsedTimeNanos).addChild(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry.
-     *
-     * @param msg
-     *            The message.
-     * @param elapsedTimeNanos
-     *            The elapsed time.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String msg, final long elapsedTimeNanos) {
-        return addChild("", msg, elapsedTimeNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry.
-     * 
-     * @param msg
-     *            The message.
-     * @param e
-     *            The {@link Throwable} that was thrown.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String msg, final Throwable e) {
-        return addChild("", msg, -1L).addChild(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry.
-     * 
-     * @param msg
-     *            The message.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final String msg) {
-        return addChild("", msg, -1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a series of log entries. Returns the last LogNode created.
-     * 
-     * @param msgs
-     *            The messages.
-     * @return the last log node created, which can be used to add sub-entries.
-     */
     public LogNode log(final Collection<String> msgs) {
-        LogNode last = null;
-        for (final String m : msgs) {
-            last = log(m);
-        }
-        return last;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a log entry.
-     * 
-     * @param e
-     *            The {@link Throwable} that was thrown.
-     * @return a child log node, which can be used to add sub-entries.
-     */
     public LogNode log(final Throwable e) {
-        return log("Exception thrown").addChild(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flush out the log to stderr, and clear the log contents. Only call this on the toplevel log node, when
-     * threads do not have access to references of internal log nodes so that they cannot add more log entries
-     * inside the tree, otherwise log entries may be lost.
-     */
     public void flush() {
-        if (parent != null) {
-            throw new IllegalArgumentException("Only flush the toplevel LogNode");
-        }
-        if (!children.isEmpty()) {
-            final String logOutput = this.toString();
-            this.children.clear();
-            log.info(logOutput);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,36 +33,49 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-
 import io.github.classgraph.Classfile.TypePathNode;
 import nonapi.io.github.classgraph.types.ParseException;
 import nonapi.io.github.classgraph.types.Parser;
 
-/** A type argument. */
+/**
+ * A type argument.
+ */
 public final class TypeArgument extends HierarchicalTypeSignature {
-    /** A type wildcard. */
+
+    /**
+     * A type wildcard.
+     */
     public enum Wildcard {
-        /** No wildcard. */
+
+        /**
+         * No wildcard.
+         */
         NONE,
-
-        /** The '?' wildcard. */
+        /**
+         * The '?' wildcard.
+         */
         ANY,
-
-        /** extends. */
+        /**
+         * extends.
+         */
         EXTENDS,
-
-        /** super. */
+        /**
+         * super.
+         */
         SUPER
     }
 
-    /** A wildcard type. */
+    /**
+     * A wildcard type.
+     */
     private final Wildcard wildcard;
 
-    /** Type signature (will be null if wildcard == ANY). */
+    /**
+     * Type signature (will be null if wildcard == ANY).
+     */
     private final ReferenceTypeSignature typeSignature;
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Constructor.
      *
@@ -78,50 +91,23 @@ public final class TypeArgument extends HierarchicalTypeSignature {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the type wildcard, which is one of {NONE, ANY, EXTENDS, SUPER}.
-     * 
-     * @return The type wildcard.
-     */
     public Wildcard getWildcard() {
-        return wildcard;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the type signature associated with the wildcard (or null, if the wildcard is ANY).
-     * 
-     * @return The type signature.
-     */
     public ReferenceTypeSignature getTypeSignature() {
-        return typeSignature;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void addTypeAnnotation(final List<TypePathNode> typePath, final AnnotationInfo annotationInfo) {
-        if (typePath.size() == 0 && wildcard != Wildcard.NONE) {
-            // Annotation before wildcard
-            addTypeAnnotation(annotationInfo);
-        } else if (typePath.size() > 0 && typePath.get(0).typePathKind == 2) {
-            // Annotation is on the bound of a wildcard type argument of a parameterized type.
-            // TypeSignature can be null in a corrupt classfile (#758).
-            if (typeSignature != null) {
-                typeSignature.addTypeAnnotation(typePath.subList(1, typePath.size()), annotationInfo);
-            }
-        } else {
-            // Annotation is on a type argument of a parameterized type.
-            // TypeSignature can be null in a corrupt classfile (#758).
-            if (typeSignature != null) {
-                typeSignature.addTypeAnnotation(typePath, annotationInfo);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Parse a type argument.
-     * 
+     *
      * @param parser
      *            The parser.
      * @param definingClassName
@@ -137,23 +123,20 @@ public final class TypeArgument extends HierarchicalTypeSignature {
             return new TypeArgument(Wildcard.ANY, null);
         } else if (peek == '+') {
             parser.expect('+');
-            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser,
-                    definingClassName);
+            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser, definingClassName);
             if (typeSignature == null) {
                 throw new ParseException(parser, "Missing '+' type bound");
             }
             return new TypeArgument(Wildcard.EXTENDS, typeSignature);
         } else if (peek == '-') {
             parser.expect('-');
-            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser,
-                    definingClassName);
+            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser, definingClassName);
             if (typeSignature == null) {
                 throw new ParseException(parser, "Missing '-' type bound");
             }
             return new TypeArgument(Wildcard.SUPER, typeSignature);
         } else {
-            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser,
-                    definingClassName);
+            final ReferenceTypeSignature typeSignature = ReferenceTypeSignature.parseReferenceTypeSignature(parser, definingClassName);
             if (typeSignature == null) {
                 throw new ParseException(parser, "Missing type bound");
             }
@@ -161,43 +144,17 @@ public final class TypeArgument extends HierarchicalTypeSignature {
         }
     }
 
-    /**
-     * Parse a list of type arguments.
-     * 
-     * @param parser
-     *            The parser.
-     * @param definingClassName
-     *            The name of the defining class (for resolving type variables).
-     * @return The list of type arguments.
-     * @throws ParseException
-     *             If type signature could not be parsed.
-     */
     static List<TypeArgument> parseList(final Parser parser, final String definingClassName) throws ParseException {
-        if (parser.peek() == '<') {
-            parser.expect('<');
-            final List<TypeArgument> typeArguments = new ArrayList<>(2);
-            while (parser.peek() != '>') {
-                if (!parser.hasMore()) {
-                    throw new ParseException(parser, "Missing '>'");
-                }
-                typeArguments.add(parse(parser, definingClassName));
-            }
-            parser.expect('>');
-            return typeArguments;
-        } else {
-            return Collections.emptyList();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see io.github.classgraph.ScanResultObject#getClassName()
      */
     @Override
     protected String getClassName() {
-        // getClassInfo() is not valid for this type, so getClassName() does not need to be implemented
-        throw new IllegalArgumentException("getClassName() cannot be called here");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -205,7 +162,7 @@ public final class TypeArgument extends HierarchicalTypeSignature {
      */
     @Override
     protected ClassInfo getClassInfo() {
-        throw new IllegalArgumentException("getClassInfo() cannot be called here");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -213,32 +170,20 @@ public final class TypeArgument extends HierarchicalTypeSignature {
      */
     @Override
     void setScanResult(final ScanResult scanResult) {
-        super.setScanResult(scanResult);
-        if (this.typeSignature != null) {
-            this.typeSignature.setScanResult(scanResult);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the names of any classes referenced in the type signature.
-     *
-     * @param refdClassNames
-     *            the referenced class names.
-     */
     public void findReferencedClassNames(final Set<String> refdClassNames) {
-        if (typeSignature != null) {
-            typeSignature.findReferencedClassNames(refdClassNames);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Object#hashCode()
      */
     @Override
     public int hashCode() {
-        return (typeSignature != null ? typeSignature.hashCode() : 0) + 7 * wildcard.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -246,46 +191,12 @@ public final class TypeArgument extends HierarchicalTypeSignature {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof TypeArgument)) {
-            return false;
-        }
-        final TypeArgument other = (TypeArgument) obj;
-        return Objects.equals(this.typeAnnotationInfo, other.typeAnnotationInfo)
-                && (Objects.equals(this.typeSignature, other.typeSignature)
-                        && other.wildcard.equals(this.wildcard));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     @Override
-    protected void toStringInternal(final boolean useSimpleNames, final AnnotationInfoList annotationsToExclude,
-            final StringBuilder buf) {
-        if (typeAnnotationInfo != null) {
-            for (final AnnotationInfo annotationInfo : typeAnnotationInfo) {
-                if (annotationsToExclude == null || !annotationsToExclude.contains(annotationInfo)) {
-                    annotationInfo.toString(useSimpleNames, buf);
-                    buf.append(' ');
-                }
-            }
-        }
-        switch (wildcard) {
-        case ANY:
-            buf.append('?');
-            break;
-        case EXTENDS:
-            final String typeSigStr = typeSignature.toString(useSimpleNames);
-            buf.append(typeSigStr.equals("java.lang.Object") ? "?" : "? extends " + typeSigStr);
-            break;
-        case SUPER:
-            buf.append("? super ");
-            typeSignature.toString(useSimpleNames, buf);
-            break;
-        case NONE:
-        default:
-            typeSignature.toString(useSimpleNames, buf);
-            break;
-        }
+    protected void toStringInternal(final boolean useSimpleNames, final AnnotationInfoList annotationsToExclude, final StringBuilder buf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

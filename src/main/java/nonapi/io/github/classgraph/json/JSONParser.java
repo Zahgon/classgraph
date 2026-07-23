@@ -33,13 +33,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map.Entry;
-
 import nonapi.io.github.classgraph.types.ParseException;
 import nonapi.io.github.classgraph.types.Parser;
 
 /**
  * A JSON parser, based on the PEG grammar found at:
- * 
+ *
  * https://github.com/azatoth/PanPG/blob/master/grammars/JSON.peg
  */
 final class JSONParser extends Parser {
@@ -57,7 +56,6 @@ final class JSONParser extends Parser {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Get and parse a hexadecimal digit character.
      *
@@ -80,15 +78,15 @@ final class JSONParser extends Parser {
 
     /**
      * Parse a quoted/escaped JSON string.
-     * 
+     *
      * <pre>
-     * 
+     *
      *     String ← S? ["] ( [^ " \ U+0000-U+001F ] / Escape )* ["] S?
-     * 
+     *
      *     Escape ← [\] ( [ " / \ b f n r t ] / UnicodeEscape )
-     * 
+     *
      *     UnicodeEscape ← "u" [0-9A-Fa-f]{4}
-     * 
+     *
      * </pre>
      *
      * @return the char sequence
@@ -102,30 +100,29 @@ final class JSONParser extends Parser {
         }
         next();
         final int startIdx = getPosition();
-
         // Fast path
         boolean hasEscape = false;
         while (hasMore()) {
             final char c = getc();
             if (c == '\\') {
-                switch (getc()) {
-                case 'b':
-                case 'f':
-                case 'n':
-                case 'r':
-                case 't':
-                case '\'':
-                case '"':
-                case '/':
-                case '\\':
-                    hasEscape = true;
-                    break;
-                case 'u':
-                    hasEscape = true;
-                    advance(4);
-                    break;
-                default:
-                    throw new ParseException(this, "Invalid escape sequence: \\" + c);
+                switch(getc()) {
+                    case 'b':
+                    case 'f':
+                    case 'n':
+                    case 'r':
+                    case 't':
+                    case '\'':
+                    case '"':
+                    case '/':
+                    case '\\':
+                        hasEscape = true;
+                        break;
+                    case 'u':
+                        hasEscape = true;
+                        advance(4);
+                        break;
+                    default:
+                        throw new ParseException(this, "Invalid escape sequence: \\" + c);
                 }
             } else if (c == '"') {
                 break;
@@ -135,7 +132,6 @@ final class JSONParser extends Parser {
         if (!hasEscape) {
             return getSubsequence(startIdx, endIdx);
         }
-
         // Slow path (for strings with escape characters)
         setPosition(startIdx);
         final StringBuilder buf = new StringBuilder();
@@ -143,38 +139,38 @@ final class JSONParser extends Parser {
             final char c = getc();
             if (c == '\\') {
                 final char c2 = getc();
-                switch (c2) {
-                case 'b':
-                    buf.append('\b');
-                    break;
-                case 'f':
-                    buf.append('\f');
-                    break;
-                case 'n':
-                    buf.append('\n');
-                    break;
-                case 'r':
-                    buf.append('\r');
-                    break;
-                case 't':
-                    buf.append('\t');
-                    break;
-                case '\'':
-                case '"':
-                case '/':
-                case '\\':
-                    buf.append(c2);
-                    break;
-                case 'u':
-                    int charVal = 0;
-                    charVal = getAndParseHexChar() << 12;
-                    charVal |= getAndParseHexChar() << 8;
-                    charVal |= getAndParseHexChar() << 4;
-                    charVal |= getAndParseHexChar();
-                    buf.append((char) charVal);
-                    break;
-                default:
-                    throw new ParseException(this, "Invalid escape sequence: \\" + c);
+                switch(c2) {
+                    case 'b':
+                        buf.append('\b');
+                        break;
+                    case 'f':
+                        buf.append('\f');
+                        break;
+                    case 'n':
+                        buf.append('\n');
+                        break;
+                    case 'r':
+                        buf.append('\r');
+                        break;
+                    case 't':
+                        buf.append('\t');
+                        break;
+                    case '\'':
+                    case '"':
+                    case '/':
+                    case '\\':
+                        buf.append(c2);
+                        break;
+                    case 'u':
+                        int charVal = 0;
+                        charVal = getAndParseHexChar() << 12;
+                        charVal |= getAndParseHexChar() << 8;
+                        charVal |= getAndParseHexChar() << 4;
+                        charVal |= getAndParseHexChar();
+                        buf.append((char) charVal);
+                        break;
+                    default:
+                        throw new ParseException(this, "Invalid escape sequence: \\" + c);
                 }
             } else if (c == '"') {
                 break;
@@ -187,22 +183,21 @@ final class JSONParser extends Parser {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Parses and returns Integer, Long or Double type.
-     * 
+     *
      * <pre>
-     * 
+     *
      *     Number ← Minus? IntegralPart FractionalPart? ExponentPart?
-     * 
+     *
      *     Minus ← "-"
-     * 
+     *
      *     IntegralPart ← "0" / [1-9] [0-9]*
-     * 
+     *
      *     FractionalPart ← "." [0-9]+
-     * 
+     *
      *     ExponentPart ← ( "e" / "E" ) ( "+" / "-" )? [0-9]+
-     * 
+     *
      * </pre>
      *
      * @return the number
@@ -287,14 +282,13 @@ final class JSONParser extends Parser {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * <pre>
-     * 
+     *
      *     Array ← "[" ( JSON ( "," JSON )* / S? ) "]"
-     * 
+     *
      * </pre>
-     * 
+     *
      * .
      *
      * @return the JSON array
@@ -309,7 +303,6 @@ final class JSONParser extends Parser {
             next();
             return new JSONArray(Collections.emptyList());
         }
-
         final List<Object> elements = new ArrayList<>();
         boolean first = true;
         while (peek() != ']') {
@@ -325,30 +318,27 @@ final class JSONParser extends Parser {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Parse a JSON Object.
-     * 
+     *
      * <pre>
-     * 
+     *
      *     Object ← "{" ( String ":" JSON ( "," String ":" JSON )* / S? ) "}"
-     * 
+     *
      * </pre>
      *
      * @return the JSON object
      * @throws ParseException
      *             if parsing fails
      */
-
     private JSONObject parseJSONObject() throws ParseException {
         expect('{');
         skipWhitespace();
         if (peek() == '}') {
             // Empty object
             next();
-            return new JSONObject(Collections.<Entry<String, Object>> emptyList());
+            return new JSONObject(Collections.<Entry<String, Object>>emptyList());
         }
-
         final List<Entry<String, Object>> kvPairs = new ArrayList<>();
         final JSONObject jsonObject = new JSONObject(kvPairs);
         boolean first = true;
@@ -367,7 +357,6 @@ final class JSONParser extends Parser {
             }
             expect(':');
             final Object value = parseJSON();
-
             // Check for special object id key
             if (key.equals(JSONUtils.ID_KEY)) {
                 if (value == null) {
@@ -383,18 +372,17 @@ final class JSONParser extends Parser {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Parse a JSON type (object / array / value).
-     * 
+     *
      * <p>
      * String values will have CharSequence type. Numerical values will have Integer, Long or Double type. Can
      * return null for JSON null value.
-     * 
+     *
      * <pre>
-     * 
+     *
      *     JSON ← S? ( Object / Array / String / True / False / Null / Number ) S?
-     * 
+     *
      * </pre>
      *
      * @return the parsed JSON object
@@ -409,13 +397,11 @@ final class JSONParser extends Parser {
             final JSONObject obj = parseJSONObject();
             skipWhitespace();
             return obj;
-
         } else if (c == '[') {
             // Parse a JSON array
             final JSONArray arr = parseJSONArray();
             skipWhitespace();
             return arr;
-
         } else if (c == '"') {
             // Parse a JSON string or object reference
             final CharSequence charSequence = parseString();
@@ -424,25 +410,21 @@ final class JSONParser extends Parser {
                 throw new ParseException(this, "Invalid string");
             }
             return charSequence;
-
         } else if (peekMatches("true")) {
             // Parse true value
             advance(4);
             skipWhitespace();
             return Boolean.TRUE;
-
         } else if (peekMatches("false")) {
             // Parse true value
             advance(5);
             skipWhitespace();
             return Boolean.FALSE;
-
         } else if (peekMatches("null")) {
             // Parse null value (in string representation)
             advance(4);
             skipWhitespace();
             return null;
-
         } else {
             // The only remaining option is that the value must be a number
             final Number num = parseNumber();
@@ -451,16 +433,7 @@ final class JSONParser extends Parser {
         }
     }
 
-    /**
-     * Parse a JSON object, array, string, value or object reference.
-     *
-     * @param str
-     *            the str
-     * @return the parsed JSON object
-     * @throws ParseException
-     *             if parsing fails
-     */
     static Object parseJSON(final String str) throws ParseException {
-        return new JSONParser(str).parseJSON();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

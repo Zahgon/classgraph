@@ -29,50 +29,33 @@
 package io.github.classgraph;
 
 import java.util.List;
-
 import io.github.classgraph.Classfile.TypePathNode;
 
 /**
  * A Java type signature. Subclasses are ClassTypeSignature, MethodTypeSignature, and TypeSignature.
  */
 public abstract class HierarchicalTypeSignature extends ScanResultObject {
+
     protected AnnotationInfoList typeAnnotationInfo;
-    
-    /** A hierarchical type signature. */
+
+    /**
+     * A hierarchical type signature.
+     */
     public HierarchicalTypeSignature() {
         super();
     }
 
-    /**
-     * Add a type annotation.
-     *
-     * @param annotationInfo
-     *            the annotation
-     */
     protected void addTypeAnnotation(final AnnotationInfo annotationInfo) {
-        if (typeAnnotationInfo == null) {
-            typeAnnotationInfo = new AnnotationInfoList(1);
-        }
-        typeAnnotationInfo.add(annotationInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void setScanResult(final ScanResult scanResult) {
-        super.setScanResult(scanResult);
-        if (typeAnnotationInfo != null) {
-            for (final AnnotationInfo annotationInfo : typeAnnotationInfo) {
-                annotationInfo.setScanResult(scanResult);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a list of {@link AnnotationInfo} objects for any type annotations on this type, or null if none.
-     * 
-     * @return a list of {@link AnnotationInfo} objects for any type annotations on this type, or null if none.
-     */
     public AnnotationInfoList getTypeAnnotationInfo() {
-        return typeAnnotationInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -96,19 +79,10 @@ public abstract class HierarchicalTypeSignature extends ScanResultObject {
      * @param buf
      *            the {@link StringBuilder} to write to.
      */
-    protected abstract void toStringInternal(final boolean useSimpleNames, AnnotationInfoList annotationsToExclude,
-            StringBuilder buf);
+    protected abstract void toStringInternal(final boolean useSimpleNames, AnnotationInfoList annotationsToExclude, StringBuilder buf);
 
-    /**
-     * Render type signature to string.
-     *
-     * @param useSimpleNames
-     *            whether to use simple names for classes.
-     * @param buf
-     *            the {@link StringBuilder} to write to.
-     */
     @Override
     protected void toString(final boolean useSimpleNames, final StringBuilder buf) {
-        toStringInternal(useSimpleNames, /* annotationsToExclude = */ null, buf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

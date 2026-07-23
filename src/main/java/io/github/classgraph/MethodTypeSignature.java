@@ -34,31 +34,42 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import io.github.classgraph.Classfile.TypePathNode;
 import nonapi.io.github.classgraph.types.ParseException;
 import nonapi.io.github.classgraph.types.Parser;
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** A method type signature (called "MethodSignature" in the classfile documentation). */
+/**
+ * A method type signature (called "MethodSignature" in the classfile documentation).
+ */
 public final class MethodTypeSignature extends HierarchicalTypeSignature {
-    /** The method type parameters. */
+
+    /**
+     * The method type parameters.
+     */
     final List<TypeParameter> typeParameters;
 
-    /** The method parameter type signatures. */
+    /**
+     * The method parameter type signatures.
+     */
     private final List<TypeSignature> parameterTypeSignatures;
 
-    /** The method result type. */
+    /**
+     * The method result type.
+     */
     private final TypeSignature resultType;
 
-    /** The throws type signatures. */
+    /**
+     * The throws type signatures.
+     */
     private final List<ClassRefOrTypeVariableSignature> throwsSignatures;
 
-    /** Any type annotation(s) on an explicit receiver parameter. */
+    /**
+     * Any type annotation(s) on an explicit receiver parameter.
+     */
     private AnnotationInfoList receiverTypeAnnotationInfo;
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Constructor.
      *
@@ -71,8 +82,7 @@ public final class MethodTypeSignature extends HierarchicalTypeSignature {
      * @param throwsSignatures
      *            The throws signatures for the method.
      */
-    private MethodTypeSignature(final List<TypeParameter> typeParameters, final List<TypeSignature> paramTypes,
-            final TypeSignature resultType, final List<ClassRefOrTypeVariableSignature> throwsSignatures) {
+    private MethodTypeSignature(final List<TypeParameter> typeParameters, final List<TypeSignature> paramTypes, final TypeSignature resultType, final List<ClassRefOrTypeVariableSignature> throwsSignatures) {
         super();
         this.typeParameters = typeParameters;
         this.parameterTypeSignatures = paramTypes;
@@ -81,84 +91,42 @@ public final class MethodTypeSignature extends HierarchicalTypeSignature {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the type parameters for the method, if this is a
-     * <a href="https://docs.oracle.com/javase/tutorial/extra/generics/methods.html">generic method</a>.
-     * 
-     * @return The type parameters for the method, if any, otherwise null.
-     */
     public List<TypeParameter> getTypeParameters() {
-        return typeParameters;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the type signatures of the method parameters. N.B. this is non-public, since the types have to be aligned
-     * with other parameter metadata. The type of a parameter can be obtained post-alignment from the parameter's
-     * {@link MethodParameterInfo} object.
-     * 
-     * @return The parameter types for the method, as {@link TypeSignature} parsed type objects.
-     */
     List<TypeSignature> getParameterTypeSignatures() {
-        return parameterTypeSignatures;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the result type for the method.
-     * 
-     * @return The result type for the method, as a {@link TypeSignature} parsed type object.
-     */
     public TypeSignature getResultType() {
-        return resultType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the throws type(s) for the method.
-     * 
-     * @return The throws types for the method, as {@link TypeSignature} parsed type objects.
-     */
     public List<ClassRefOrTypeVariableSignature> getThrowsSignatures() {
-        return throwsSignatures;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void addTypeAnnotation(final List<TypePathNode> typePath, final AnnotationInfo annotationInfo) {
-        // Individual parts of a class' type each have their own addTypeAnnotation methods
-        throw new IllegalArgumentException(
-                "Cannot call this method on " + MethodTypeSignature.class.getSimpleName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a type annotation for an explicit receiver parameter.
-     *
-     * @param annotationInfo
-     *            the receiver type annotation
-     */
     void addRecieverTypeAnnotation(final AnnotationInfo annotationInfo) {
-        if (receiverTypeAnnotationInfo == null) {
-            receiverTypeAnnotationInfo = new AnnotationInfoList(1);
-        }
-        receiverTypeAnnotationInfo.add(annotationInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get type annotations on the explicit receiver parameter, or null if none.
-     * 
-     * @return type annotations on the explicit receiver parameter, or null if none.
-     */
     public AnnotationInfoList getReceiverTypeAnnotationInfo() {
-        return receiverTypeAnnotationInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see io.github.classgraph.ScanResultObject#getClassName()
      */
     @Override
     protected String getClassName() {
-        // getClassInfo() is not valid for this type, so getClassName() does not need to be implemented
-        throw new IllegalArgumentException("getClassName() cannot be called here");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -166,7 +134,7 @@ public final class MethodTypeSignature extends HierarchicalTypeSignature {
      */
     @Override
     protected ClassInfo getClassInfo() {
-        throw new IllegalArgumentException("getClassInfo() cannot be called here");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -174,81 +142,25 @@ public final class MethodTypeSignature extends HierarchicalTypeSignature {
      */
     @Override
     void setScanResult(final ScanResult scanResult) {
-        super.setScanResult(scanResult);
-        if (typeParameters != null) {
-            for (final TypeParameter typeParameter : typeParameters) {
-                typeParameter.setScanResult(scanResult);
-            }
-        }
-        if (this.parameterTypeSignatures != null) {
-            for (final TypeSignature typeParameter : parameterTypeSignatures) {
-                typeParameter.setScanResult(scanResult);
-            }
-        }
-        if (this.resultType != null) {
-            this.resultType.setScanResult(scanResult);
-        }
-        if (throwsSignatures != null) {
-            for (final ClassRefOrTypeVariableSignature throwsSignature : throwsSignatures) {
-                throwsSignature.setScanResult(scanResult);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the names of any classes referenced in the type signature.
-     *
-     * @param refdClassNames
-     *            the referenced class names.
-     */
     protected void findReferencedClassNames(final Set<String> refdClassNames) {
-        for (final TypeParameter typeParameter : typeParameters) {
-            if (typeParameter != null) {
-                typeParameter.findReferencedClassNames(refdClassNames);
-            }
-        }
-        for (final TypeSignature typeSignature : parameterTypeSignatures) {
-            if (typeSignature != null) {
-                typeSignature.findReferencedClassNames(refdClassNames);
-            }
-        }
-        resultType.findReferencedClassNames(refdClassNames);
-        for (final ClassRefOrTypeVariableSignature typeSignature : throwsSignatures) {
-            if (typeSignature != null) {
-                typeSignature.findReferencedClassNames(refdClassNames);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get {@link ClassInfo} objects for any classes referenced in the type descriptor or type signature.
-     *
-     * @param classNameToClassInfo
-     *            the map from class name to {@link ClassInfo}.
-     * @param refdClassInfo
-     *            the referenced class info
-     */
     @Override
-    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo,
-            final Set<ClassInfo> refdClassInfo, final LogNode log) {
-        final Set<String> refdClassNames = new HashSet<>();
-        findReferencedClassNames(refdClassNames);
-        for (final String refdClassName : refdClassNames) {
-            final ClassInfo classInfo = ClassInfo.getOrCreateClassInfo(refdClassName, classNameToClassInfo);
-            classInfo.scanResult = scanResult;
-            refdClassInfo.add(classInfo);
-        }
+    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo, final Set<ClassInfo> refdClassInfo, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Object#hashCode()
      */
     @Override
     public int hashCode() {
-        return typeParameters.hashCode() + parameterTypeSignatures.hashCode() * 7 + resultType.hashCode() * 15
-                + throwsSignatures.hashCode() * 31;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -256,135 +168,17 @@ public final class MethodTypeSignature extends HierarchicalTypeSignature {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof MethodTypeSignature)) {
-            return false;
-        }
-        final MethodTypeSignature o = (MethodTypeSignature) obj;
-        return o.typeParameters.equals(this.typeParameters)
-                && o.parameterTypeSignatures.equals(this.parameterTypeSignatures)
-                && o.resultType.equals(this.resultType) && o.throwsSignatures.equals(this.throwsSignatures);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     @Override
-    protected void toStringInternal(final boolean useSimpleNames, final AnnotationInfoList annotationsToExclude,
-            final StringBuilder buf) {
-        if (!typeParameters.isEmpty()) {
-            buf.append('<');
-            for (int i = 0; i < typeParameters.size(); i++) {
-                if (i > 0) {
-                    buf.append(", ");
-                }
-                typeParameters.get(i).toString(useSimpleNames, buf);
-            }
-            buf.append('>');
-        }
-
-        if (buf.length() > 0) {
-            buf.append(' ');
-        }
-        buf.append(resultType.toString());
-
-        buf.append(" (");
-        for (int i = 0; i < parameterTypeSignatures.size(); i++) {
-            if (i > 0) {
-                buf.append(", ");
-            }
-            parameterTypeSignatures.get(i).toString(useSimpleNames, buf);
-        }
-        buf.append(')');
-
-        if (!throwsSignatures.isEmpty()) {
-            buf.append(" throws ");
-            for (int i = 0; i < throwsSignatures.size(); i++) {
-                if (i > 0) {
-                    buf.append(", ");
-                }
-                throwsSignatures.get(i).toString(useSimpleNames, buf);
-            }
-        }
+    protected void toStringInternal(final boolean useSimpleNames, final AnnotationInfoList annotationsToExclude, final StringBuilder buf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Parse a method signature.
-     * 
-     * @param typeDescriptor
-     *            The type descriptor of the method.
-     * @param definingClassName
-     *            The name of the defining class (for resolving type variables).
-     * @return The parsed method type signature.
-     * @throws ParseException
-     *             If method type signature could not be parsed.
-     */
-    static MethodTypeSignature parse(final String typeDescriptor, final String definingClassName)
-            throws ParseException {
-        if (typeDescriptor.equals("<init>")) {
-            // Special case for instance initialization method signatures in a CONSTANT_NameAndType_info structure:
-            // https://docs.oracle.com/javase/specs/jvms/se11/html/jvms-4.html#jvms-4.4.2
-            return new MethodTypeSignature(Collections.<TypeParameter> emptyList(),
-                    Collections.<TypeSignature> emptyList(), /* void */ new BaseTypeSignature('V'),
-                    Collections.<ClassRefOrTypeVariableSignature> emptyList());
-        }
-        final Parser parser = new Parser(typeDescriptor);
-        final List<TypeParameter> typeParameters = TypeParameter.parseList(parser, definingClassName);
-        parser.expect('(');
-        final List<TypeSignature> paramTypes = new ArrayList<>();
-        while (parser.peek() != ')') {
-            if (!parser.hasMore()) {
-                throw new ParseException(parser, "Ran out of input while parsing method signature");
-            }
-            final TypeSignature paramType = TypeSignature.parse(parser, definingClassName);
-            if (paramType == null) {
-                throw new ParseException(parser, "Missing method parameter type signature");
-            }
-            paramTypes.add(paramType);
-        }
-        parser.expect(')');
-        final TypeSignature resultType = TypeSignature.parse(parser, definingClassName);
-        if (resultType == null) {
-            throw new ParseException(parser, "Missing method result type signature");
-        }
-        List<ClassRefOrTypeVariableSignature> throwsSignatures;
-        if (parser.peek() == '^') {
-            throwsSignatures = new ArrayList<>();
-            while (parser.peek() == '^') {
-                parser.expect('^');
-                final ClassRefTypeSignature classTypeSignature = ClassRefTypeSignature.parse(parser,
-                        definingClassName);
-                if (classTypeSignature != null) {
-                    throwsSignatures.add(classTypeSignature);
-                } else {
-                    final TypeVariableSignature typeVariableSignature = TypeVariableSignature.parse(parser,
-                            definingClassName);
-                    if (typeVariableSignature != null) {
-                        throwsSignatures.add(typeVariableSignature);
-                    } else {
-                        throw new ParseException(parser, "Missing type variable signature");
-                    }
-                }
-            }
-        } else {
-            throwsSignatures = Collections.emptyList();
-        }
-        if (parser.hasMore()) {
-            throw new ParseException(parser, "Extra characters at end of type descriptor");
-        }
-        final MethodTypeSignature methodSignature = new MethodTypeSignature(typeParameters, paramTypes, resultType,
-                throwsSignatures);
-        // Add back-links from type variable signature to the method signature it is part of,
-        // and to the enclosing class' type signature
-        @SuppressWarnings("unchecked")
-        final List<TypeVariableSignature> typeVariableSignatures = (List<TypeVariableSignature>) parser.getState();
-        if (typeVariableSignatures != null) {
-            for (final TypeVariableSignature typeVariableSignature : typeVariableSignatures) {
-                typeVariableSignature.containingMethodSignature = methodSignature;
-            }
-        }
-        return methodSignature;
+    static MethodTypeSignature parse(final String typeDescriptor, final String definingClassName) throws ParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

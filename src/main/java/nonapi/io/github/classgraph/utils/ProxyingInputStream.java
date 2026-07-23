@@ -38,12 +38,17 @@ import java.lang.reflect.Method;
  * by reflection.
  */
 public class ProxyingInputStream extends InputStream {
+
     private InputStream inputStream;
 
     private static Method readAllBytes;
+
     private static Method readNBytes1;
+
     private static Method readNBytes3;
+
     private static Method skipNBytes;
+
     private static Method transferTo;
 
     static {
@@ -89,117 +94,76 @@ public class ProxyingInputStream extends InputStream {
 
     @Override
     public int read() throws IOException {
-        return inputStream.read();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read(final byte[] b) throws IOException {
-        return inputStream.read(b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read(final byte[] b, final int off, final int len) throws IOException {
-        return inputStream.read(b, off, len);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // No @Override, since this method is not present in JDK 7
     public byte[] readAllBytes() throws IOException {
-        if (readAllBytes == null) {
-            throw new UnsupportedOperationException();
-        }
-        try {
-            return (byte[]) readAllBytes.invoke(inputStream);
-        } catch (final Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // No @Override, since this method is not present in JDK 7
     public byte[] readNBytes(final int len) throws IOException {
-        if (readNBytes1 == null) {
-            throw new UnsupportedOperationException();
-        }
-        try {
-            return (byte[]) readNBytes1.invoke(inputStream, len);
-        } catch (final Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // No @Override, since this method is not present in JDK 7
     public int readNBytes(final byte[] b, final int off, final int len) throws IOException {
-        if (readNBytes3 == null) {
-            throw new UnsupportedOperationException();
-        }
-        try {
-            return (int) readNBytes3.invoke(inputStream, b, off, len);
-        } catch (final Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int available() throws IOException {
-        return inputStream.available();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean markSupported() {
-        return inputStream.markSupported();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void mark(final int readlimit) {
-        inputStream.mark(readlimit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void reset() throws IOException {
-        inputStream.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long skip(final long n) throws IOException {
-        return inputStream.skip(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // No @Override, since this method is not present in JDK 7
     public void skipNBytes(final long n) throws IOException {
-        if (skipNBytes == null) {
-            throw new UnsupportedOperationException();
-        }
-        try {
-            skipNBytes.invoke(inputStream, n);
-        } catch (final Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // No @Override, since this method is not present in JDK 7
     public long transferTo(final OutputStream out) throws IOException {
-        if (transferTo == null) {
-            throw new UnsupportedOperationException();
-        }
-        try {
-            return (long) transferTo.invoke(inputStream, out);
-        } catch (final Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return inputStream.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (inputStream != null) {
-            try {
-                inputStream.close();
-            } finally {
-                inputStream = null;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

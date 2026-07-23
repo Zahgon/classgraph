@@ -42,7 +42,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import nonapi.io.github.classgraph.reflection.ReflectionUtils;
 import nonapi.io.github.classgraph.utils.CollectionUtils;
 
@@ -75,19 +74,14 @@ public final class JSONSerializer {
      * @param onlySerializePublicFields
      *            whether to only serialize public fields
      */
-    private static void assignObjectIds(final Object jsonVal,
-            final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal, final ClassFieldCache classFieldCache,
-            final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId,
-            final AtomicInteger objId, final boolean onlySerializePublicFields) {
+    private static void assignObjectIds(final Object jsonVal, final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal, final ClassFieldCache classFieldCache, final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId, final AtomicInteger objId, final boolean onlySerializePublicFields) {
         if (jsonVal instanceof JSONObject) {
             for (final Entry<String, Object> item : ((JSONObject) jsonVal).items) {
-                assignObjectIds(item.getValue(), objToJSONVal, classFieldCache, jsonReferenceToId, objId,
-                        onlySerializePublicFields);
+                assignObjectIds(item.getValue(), objToJSONVal, classFieldCache, jsonReferenceToId, objId, onlySerializePublicFields);
             }
         } else if (jsonVal instanceof JSONArray) {
             for (final Object item : ((JSONArray) jsonVal).items) {
-                assignObjectIds(item, objToJSONVal, classFieldCache, jsonReferenceToId, objId,
-                        onlySerializePublicFields);
+                assignObjectIds(item, objToJSONVal, classFieldCache, jsonReferenceToId, objId, onlySerializePublicFields);
             }
         } else if (jsonVal instanceof JSONReference) {
             // Get the referenced (non-JSON) object
@@ -137,7 +131,6 @@ public final class JSONSerializer {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Take an array of object values, and recursively convert them (in place) into JSON values.
      *
@@ -154,11 +147,7 @@ public final class JSONSerializer {
      * @param onlySerializePublicFields
      *            whether to only serialize public fields
      */
-    private static void convertVals(final Object[] convertedVals,
-            final Set<ReferenceEqualityKey<Object>> visitedOnPath,
-            final Set<ReferenceEqualityKey<Object>> standardObjectVisited, final ClassFieldCache classFieldCache,
-            final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal,
-            final boolean onlySerializePublicFields) {
+    private static void convertVals(final Object[] convertedVals, final Set<ReferenceEqualityKey<Object>> visitedOnPath, final Set<ReferenceEqualityKey<Object>> standardObjectVisited, final ClassFieldCache classFieldCache, final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal, final boolean onlySerializePublicFields) {
         // Pass 1: find standard objects (objects that are not of basic value type or collections/arrays/maps)
         // that have not yet been visited, and mark them as visited. Place a JSONReference placeholder in
         // convertedVals[i] to signify this. This first pass is non-recursive, so that objects are visited
@@ -193,10 +182,9 @@ public final class JSONSerializer {
                 // Recursively convert standard objects (if it is the first time they have been visited)
                 // and maps to JSON objects, and convert collections and arrays to JSON arrays.
                 final Object val = convertedVals[i];
-                convertedVals[i] = toJSONGraph(val, visitedOnPath, standardObjectVisited, classFieldCache,
-                        objToJSONVal, onlySerializePublicFields);
+                convertedVals[i] = toJSONGraph(val, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal, onlySerializePublicFields);
                 if (!JSONUtils.isCollectionOrArray(val)) {
-                    // If this object is a standard object or map, then it has not been visited before, 
+                    // If this object is a standard object or map, then it has not been visited before,
                     // so save the mapping between original object and converted object
                     @SuppressWarnings("unchecked")
                     final ReferenceEqualityKey<Object> valKey = (ReferenceEqualityKey<Object>) valKeys[i];
@@ -211,20 +199,10 @@ public final class JSONSerializer {
      * deterministic.
      */
     private static final Comparator<Object> SET_COMPARATOR = new Comparator<Object>() {
+
         @Override
         public int compare(final Object o1, final Object o2) {
-            if (o1 == null || o2 == null) {
-                return (o1 == null ? 0 : 1) - (o2 == null ? 0 : 1);
-            }
-            if (Comparable.class.isAssignableFrom(o1.getClass())
-                    && Comparable.class.isAssignableFrom(o2.getClass())) {
-                @SuppressWarnings("unchecked")
-                final Comparable<Object> comparableO1 = (Comparable<Object>) o1;
-                return comparableO1.compareTo(o2);
-            }
-            // If the objects are not comparable, just compare the toString() method, and hope it's overridden
-            // (otherwise would need to do a deep compare, which is not worth it)
-            return o1.toString().compareTo(o2.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -246,21 +224,15 @@ public final class JSONSerializer {
      * @return the object
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    private static Object toJSONGraph(final Object obj, final Set<ReferenceEqualityKey<Object>> visitedOnPath,
-            final Set<ReferenceEqualityKey<Object>> standardObjectVisited, final ClassFieldCache classFieldCache,
-            final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal,
-            final boolean onlySerializePublicFields) {
-
+    private static Object toJSONGraph(final Object obj, final Set<ReferenceEqualityKey<Object>> visitedOnPath, final Set<ReferenceEqualityKey<Object>> standardObjectVisited, final ClassFieldCache classFieldCache, final Map<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal, final boolean onlySerializePublicFields) {
         // For class references, return class name as a string
         if (obj instanceof Class) {
             return ((Class<?>) obj).getName();
         }
-
         // For null and basic value types, just return value
         if (JSONUtils.isBasicValueType(obj)) {
             return obj;
         }
-
         // Check for cycles
         final ReferenceEqualityKey<Object> objKey = new ReferenceEqualityKey<>(obj);
         if (!visitedOnPath.add(objKey)) {
@@ -269,22 +241,17 @@ public final class JSONSerializer {
                 // If we reached a collection that has already been visited, then there is a cycle
                 // terminating at this collection. We don't support collection cycles, since collections
                 // do not have object ids.
-                throw new IllegalArgumentException(
-                        "Cycles involving collections cannot be serialized, since collections are not "
-                                + "assigned object ids. Reached cycle at: " + obj);
+                throw new IllegalArgumentException("Cycles involving collections cannot be serialized, since collections are not " + "assigned object ids. Reached cycle at: " + obj);
             } else {
                 // Object is its own ancestor -- output object reference instead of object to break cycle
                 return new JSONReference(obj);
             }
         }
-
         Object jsonVal;
         final Class<?> cls = obj.getClass();
         final boolean isArray = cls.isArray();
-
         if (Map.class.isAssignableFrom(cls)) {
             final Map<Object, Object> map = (Map<Object, Object>) obj;
-
             // Get map keys, and sort them by value if values are Comparable.
             // Assumes all keys have the same type (or at least that if one key is Comparable, they all are).
             final ArrayList<?> keys = new ArrayList<>(map.keySet());
@@ -298,73 +265,56 @@ public final class JSONSerializer {
                 CollectionUtils.sortIfNotEmpty((ArrayList<Comparable>) keys);
                 keysComparable = true;
             }
-
             // Serialize keys into string form
             final String[] convertedKeys = new String[n];
             for (int i = 0; i < n; i++) {
                 final Object key = keys.get(i);
                 if (key != null && !JSONUtils.isBasicValueType(key)) {
-                    throw new IllegalArgumentException("Map key of type " + key.getClass().getName()
-                            + " is not a basic type (String, Integer, etc.), so can't be easily "
-                            + "serialized as a JSON associative array key");
+                    throw new IllegalArgumentException("Map key of type " + key.getClass().getName() + " is not a basic type (String, Integer, etc.), so can't be easily " + "serialized as a JSON associative array key");
                 }
                 convertedKeys[i] = JSONUtils.escapeJSONString(key == null ? "null" : key.toString());
             }
-
             // Sort value strings lexicographically if values are not Comparable
             if (!keysComparable) {
                 Arrays.sort(convertedKeys);
             }
-
             // Convert map values to JSON values
             final Object[] convertedVals = new Object[n];
             for (int i = 0; i < n; i++) {
                 convertedVals[i] = map.get(keys.get(i));
             }
-            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal,
-                    onlySerializePublicFields);
-
+            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal, onlySerializePublicFields);
             // Create new JSON object representing the map
             final List<Entry<String, Object>> convertedKeyValPairs = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 convertedKeyValPairs.add(new SimpleEntry<>(convertedKeys[i], convertedVals[i]));
             }
             jsonVal = new JSONObject(convertedKeyValPairs);
-
         } else if (isArray || List.class.isAssignableFrom(cls)) {
             // Serialize an array or list
             final boolean isList = List.class.isAssignableFrom(cls);
             final List<?> list = isList ? (List<?>) obj : null;
             final int n = list != null ? list.size() : isArray ? Array.getLength(obj) : 0;
-
             // Convert list items to JSON values
             final Object[] convertedVals = new Object[n];
             for (int i = 0; i < n; i++) {
                 convertedVals[i] = list != null ? list.get(i) : isArray ? Array.get(obj, i) : 0;
             }
-            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal,
-                    onlySerializePublicFields);
-
+            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal, onlySerializePublicFields);
             // Create new JSON array representing the list
             jsonVal = new JSONArray(Arrays.asList(convertedVals));
-
         } else if (Collection.class.isAssignableFrom(cls)) {
             final Collection<?> collection = (Collection<?>) obj;
-
-            // If collection is a set, need to sort values into some sort of consistent order 
+            // If collection is a set, need to sort values into some sort of consistent order
             final List<Object> convertedValsList = new ArrayList<>(collection);
             if (Set.class.isAssignableFrom(cls)) {
                 CollectionUtils.sortIfNotEmpty(convertedValsList, SET_COMPARATOR);
             }
-
             // Convert items to JSON values
             final Object[] convertedVals = convertedValsList.toArray();
-            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal,
-                    onlySerializePublicFields);
-
+            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal, onlySerializePublicFields);
             // Create new JSON array representing the collection
             jsonVal = new JSONArray(Arrays.asList(convertedVals));
-
         } else {
             // A standard object -- serialize fields as a JSON associative array.
             // Cache class fields to include in serialization (typeResolutions can be null,
@@ -372,7 +322,6 @@ public final class JSONSerializer {
             final ClassFields resolvedFields = classFieldCache.get(cls);
             final List<FieldTypeInfo> fieldOrder = resolvedFields.fieldOrder;
             final int n = fieldOrder.size();
-
             // Convert field values to JSON values
             final String[] fieldNames = new String[n];
             final Object[] convertedVals = new Object[n];
@@ -383,266 +332,54 @@ public final class JSONSerializer {
                 try {
                     convertedVals[i] = JSONUtils.getFieldValue(obj, field);
                 } catch (IllegalArgumentException | IllegalAccessException e) {
-                    throw new RuntimeException("Could not get value of field \"" + fieldNames[i]
-                            + "\" in object of class " + obj.getClass().getName(), e);
+                    throw new RuntimeException("Could not get value of field \"" + fieldNames[i] + "\" in object of class " + obj.getClass().getName(), e);
                 }
             }
-            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal,
-                    onlySerializePublicFields);
-
+            convertVals(convertedVals, visitedOnPath, standardObjectVisited, classFieldCache, objToJSONVal, onlySerializePublicFields);
             // Create new JSON object representing the standard object
             final List<Entry<String, Object>> convertedKeyValPairs = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 convertedKeyValPairs.add(new SimpleEntry(fieldNames[i], convertedVals[i]));
             }
             jsonVal = new JSONObject(convertedKeyValPairs);
-
         }
-
         // In the case of a DAG, just serialize the same object multiple times, i.e. remove obj
         // from visited set when exiting recursion, so that future instances also get serialized.
         visitedOnPath.remove(objKey);
-
         return jsonVal;
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Serialize a JSON object, array, or value.
-     *
-     * @param jsonVal
-     *            the json val
-     * @param jsonReferenceToId
-     *            a map from json reference to id
-     * @param includeNullValuedFields
-     *            the include null valued fields
-     * @param depth
-     *            the depth
-     * @param indentWidth
-     *            the indent width
-     * @param buf
-     *            the buf
-     */
-    static void jsonValToJSONString(final Object jsonVal,
-            final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId,
-            final boolean includeNullValuedFields, final int depth, final int indentWidth,
-            final StringBuilder buf) {
-
-        if (jsonVal == null) {
-            buf.append("null");
-
-        } else if (jsonVal instanceof JSONObject) {
-            // Serialize JSONObject to string
-            ((JSONObject) jsonVal).toJSONString(jsonReferenceToId, includeNullValuedFields, depth, indentWidth,
-                    buf);
-
-        } else if (jsonVal instanceof JSONArray) {
-            // Serialize JSONArray to string
-            ((JSONArray) jsonVal).toJSONString(jsonReferenceToId, includeNullValuedFields, depth, indentWidth, buf);
-
-        } else if (jsonVal instanceof JSONReference) {
-            // Serialize JSONReference to string
-            final Object referencedObjectId = jsonReferenceToId
-                    .get(new ReferenceEqualityKey<>((JSONReference) jsonVal));
-            jsonValToJSONString(referencedObjectId, jsonReferenceToId, includeNullValuedFields, depth, indentWidth,
-                    buf);
-
-        } else if (jsonVal instanceof CharSequence || jsonVal instanceof Character || jsonVal.getClass().isEnum()) {
-            // Serialize String, Character or enum val to quoted/escaped string
-            buf.append('"');
-            JSONUtils.escapeJSONString(jsonVal.toString(), buf);
-            buf.append('"');
-
-        } else {
-            // Serialize a numeric or Boolean type (Integer, Long, Short, Float, Double, Boolean, Byte) to string
-            // (doesn't need quoting or escaping)
-            buf.append(jsonVal);
-        }
+    static void jsonValToJSONString(final Object jsonVal, final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId, final boolean includeNullValuedFields, final int depth, final int indentWidth, final StringBuilder buf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Recursively serialize an Object (or array, list, map or set of objects) to JSON, skipping transient and final
-     * fields.
-     * 
-     * @param obj
-     *            The root object of the object graph to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @param classFieldCache
-     *            The class field cache. Reusing this cache will increase the speed if many JSON documents of the
-     *            same type need to be produced.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeObject(final Object obj, final int indentWidth,
-            final boolean onlySerializePublicFields, final ClassFieldCache classFieldCache) {
-        final HashMap<ReferenceEqualityKey<Object>, JSONObject> objToJSONVal = new HashMap<>();
-
-        final Object rootJsonVal = toJSONGraph(obj, new HashSet<ReferenceEqualityKey<Object>>(),
-                new HashSet<ReferenceEqualityKey<Object>>(), classFieldCache, objToJSONVal,
-                onlySerializePublicFields);
-
-        final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId = new HashMap<>();
-        final AtomicInteger objId = new AtomicInteger(0);
-        assignObjectIds(rootJsonVal, objToJSONVal, classFieldCache, jsonReferenceToId, objId,
-                onlySerializePublicFields);
-
-        final StringBuilder buf = new StringBuilder(32768);
-        jsonValToJSONString(rootJsonVal, jsonReferenceToId, /* includeNullValuedFields = */ false, 0, indentWidth,
-                buf);
-        return buf.toString();
+    public static String serializeObject(final Object obj, final int indentWidth, final boolean onlySerializePublicFields, final ClassFieldCache classFieldCache) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize an Object (or array, list, map or set of objects) to JSON, skipping transient and final
-     * fields.
-     * 
-     * @param obj
-     *            The root object of the object graph to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeObject(final Object obj, final int indentWidth,
-            final boolean onlySerializePublicFields, final ReflectionUtils reflectionUtils) {
-        return serializeObject(obj, indentWidth, onlySerializePublicFields, new ClassFieldCache(
-                /* resolveTypes = */ false, /* onlySerializePublicFields = */ false, reflectionUtils));
+    public static String serializeObject(final Object obj, final int indentWidth, final boolean onlySerializePublicFields, final ReflectionUtils reflectionUtils) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize an Object (or array, list, map or set of objects) to JSON, skipping transient and final
-     * fields.
-     * 
-     * @param obj
-     *            The root object of the object graph to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeObject(final Object obj, final int indentWidth,
-            final boolean onlySerializePublicFields) {
-        return serializeObject(obj, indentWidth, onlySerializePublicFields, new ReflectionUtils());
+    public static String serializeObject(final Object obj, final int indentWidth, final boolean onlySerializePublicFields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize an Object (or array, list, map or set of objects) to JSON, skipping transient and final
-     * fields.
-     * 
-     * @param obj
-     *            The root object of the object graph to serialize.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
     public static String serializeObject(final Object obj) {
-        return serializeObject(obj, /* indentWidth = */ 0, /* onlySerializePublicFields = */ false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize the named field of an object, skipping transient and final fields.
-     * 
-     * @param containingObject
-     *            The object containing the field value to serialize.
-     * @param fieldName
-     *            The name of the field to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @param classFieldCache
-     *            The class field cache. Reusing this cache will increase the speed if many JSON documents of the
-     *            same type need to be produced.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeFromField(final Object containingObject, final String fieldName,
-            final int indentWidth, final boolean onlySerializePublicFields, final ClassFieldCache classFieldCache) {
-        final FieldTypeInfo fieldResolvedTypeInfo = classFieldCache
-                .get(containingObject.getClass()).fieldNameToFieldTypeInfo.get(fieldName);
-        if (fieldResolvedTypeInfo == null) {
-            throw new IllegalArgumentException("Class " + containingObject.getClass().getName()
-                    + " does not have a field named \"" + fieldName + "\"");
-        }
-        final Field field = fieldResolvedTypeInfo.field;
-        if (!JSONUtils.fieldIsSerializable(field, /* onlySerializePublicFields = */ false,
-                classFieldCache.reflectionUtils)) {
-            throw new IllegalArgumentException("Field " + containingObject.getClass().getName() + "." + fieldName
-                    + " needs to be accessible, non-transient, and non-final");
-        }
-        Object fieldValue;
-        try {
-            fieldValue = JSONUtils.getFieldValue(containingObject, field);
-        } catch (final IllegalAccessException e) {
-            throw new IllegalArgumentException("Could get value of field " + fieldName, e);
-        }
-        return serializeObject(fieldValue, indentWidth, onlySerializePublicFields, classFieldCache);
+    public static String serializeFromField(final Object containingObject, final String fieldName, final int indentWidth, final boolean onlySerializePublicFields, final ClassFieldCache classFieldCache) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize the named field of an object, skipping transient and final fields.
-     * 
-     * @param containingObject
-     *            The object containing the field value to serialize.
-     * @param fieldName
-     *            The name of the field to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @param reflectionUtils
-     *            The reflection driver.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeFromField(final Object containingObject, final String fieldName,
-            final int indentWidth, final boolean onlySerializePublicFields, final ReflectionUtils reflectionUtils) {
-        // Don't need to resolve types during serialization
-        final ClassFieldCache classFieldCache = new ClassFieldCache(/* resolveTypes = */ false,
-                onlySerializePublicFields, reflectionUtils);
-        return serializeFromField(containingObject, fieldName, indentWidth, onlySerializePublicFields,
-                classFieldCache);
+    public static String serializeFromField(final Object containingObject, final String fieldName, final int indentWidth, final boolean onlySerializePublicFields, final ReflectionUtils reflectionUtils) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recursively serialize the named field of an object, skipping transient and final fields.
-     * 
-     * @param containingObject
-     *            The object containing the field value to serialize.
-     * @param fieldName
-     *            The name of the field to serialize.
-     * @param indentWidth
-     *            If indentWidth == 0, no prettyprinting indentation is performed, otherwise this specifies the
-     *            number of spaces to indent each level of JSON.
-     * @param onlySerializePublicFields
-     *            If true, only serialize public fields.
-     * @return The object graph in JSON form.
-     * @throws IllegalArgumentException
-     *             If anything goes wrong during serialization.
-     */
-    public static String serializeFromField(final Object containingObject, final String fieldName,
-            final int indentWidth, final boolean onlySerializePublicFields) {
-        return serializeFromField(containingObject, fieldName, indentWidth, onlySerializePublicFields,
-                new ReflectionUtils());
+    public static String serializeFromField(final Object containingObject, final String fieldName, final int indentWidth, final boolean onlySerializePublicFields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

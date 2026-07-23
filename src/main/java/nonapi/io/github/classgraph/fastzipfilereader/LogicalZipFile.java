@@ -43,7 +43,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
 import nonapi.io.github.classgraph.fileslice.ArraySlice;
 import nonapi.io.github.classgraph.fileslice.reader.RandomAccessReader;
 import nonapi.io.github.classgraph.utils.CollectionUtils;
@@ -56,79 +55,128 @@ import nonapi.io.github.classgraph.utils.VersionFinder;
  * A logical zipfile, which represents a zipfile contained within a ZipFileSlice of a PhysicalZipFile.
  */
 public class LogicalZipFile extends ZipFileSlice {
-    /** The zipfile entries. */
+
+    /**
+     * The zipfile entries.
+     */
     public List<FastZipEntry> entries;
 
-    /** If true, this is a multi-release jar. */
+    /**
+     * If true, this is a multi-release jar.
+     */
     private boolean isMultiReleaseJar;
 
-    /** A set of classpath roots found in the classpath for this zipfile. */
+    /**
+     * A set of classpath roots found in the classpath for this zipfile.
+     */
     Set<String> classpathRoots = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
-    /** The value of the "Class-Path" manifest entry, if present in the manifest, else null. */
+    /**
+     * The value of the "Class-Path" manifest entry, if present in the manifest, else null.
+     */
     public String classPathManifestEntryValue;
 
-    /** The value of the "Bundle-ClassPath" manifest entry, if present in the manifest, else null. */
+    /**
+     * The value of the "Bundle-ClassPath" manifest entry, if present in the manifest, else null.
+     */
     public String bundleClassPathManifestEntryValue;
 
-    /** The value of the "Add-Exports" manifest entry, if present in the manifest, else null. */
+    /**
+     * The value of the "Add-Exports" manifest entry, if present in the manifest, else null.
+     */
     public String addExportsManifestEntryValue;
 
-    /** The value of the "Add-Opens" manifest entry, if present in the manifest, else null. */
+    /**
+     * The value of the "Add-Opens" manifest entry, if present in the manifest, else null.
+     */
     public String addOpensManifestEntryValue;
 
-    /** The value of the "Automatic-Module-Name" manifest entry, if present in the manifest, else null. */
+    /**
+     * The value of the "Automatic-Module-Name" manifest entry, if present in the manifest, else null.
+     */
     public String automaticModuleNameManifestEntryValue;
 
-    /** If true, this is a JRE jar. */
+    /**
+     * If true, this is a JRE jar.
+     */
     public boolean isJREJar;
 
-    /** If true, multi-release versions should not be stripped in resource names. */
+    /**
+     * If true, multi-release versions should not be stripped in resource names.
+     */
     private final boolean enableMultiReleaseVersions;
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** {@code "META_INF/"}. */
+    /**
+     * {@code "META_INF/"}.
+     */
     static final String META_INF_PATH_PREFIX = "META-INF/";
 
-    /** {@code "META-INF/MANIFEST.MF"}. */
+    /**
+     * {@code "META-INF/MANIFEST.MF"}.
+     */
     private static final String MANIFEST_PATH = META_INF_PATH_PREFIX + "MANIFEST.MF";
 
-    /** {@code "META-INF/versions/"}. */
+    /**
+     * {@code "META-INF/versions/"}.
+     */
     public static final String MULTI_RELEASE_PATH_PREFIX = META_INF_PATH_PREFIX + "versions/";
 
-    /** The {@code "Implementation-Title"} manifest key. */
+    /**
+     * The {@code "Implementation-Title"} manifest key.
+     */
     private static final byte[] IMPLEMENTATION_TITLE_KEY = manifestKeyToBytes("Implementation-Title");
 
-    /** The {@code "Specification-Title"} manifest key. */
+    /**
+     * The {@code "Specification-Title"} manifest key.
+     */
     private static final byte[] SPECIFICATION_TITLE_KEY = manifestKeyToBytes("Specification-Title");
 
-    /** The {@code "Class-Path"} manifest key. */
+    /**
+     * The {@code "Class-Path"} manifest key.
+     */
     private static final byte[] CLASS_PATH_KEY = manifestKeyToBytes("Class-Path");
 
-    /** The {@code "Bundle-ClassPath"} manifest key. */
+    /**
+     * The {@code "Bundle-ClassPath"} manifest key.
+     */
     private static final byte[] BUNDLE_CLASSPATH_KEY = manifestKeyToBytes("Bundle-ClassPath");
 
-    /** The {@code "Spring-Boot-Classes"} manifest key. */
+    /**
+     * The {@code "Spring-Boot-Classes"} manifest key.
+     */
     private static final byte[] SPRING_BOOT_CLASSES_KEY = manifestKeyToBytes("Spring-Boot-Classes");
 
-    /** The {@code "Spring-Boot-Lib"} manifest key. */
+    /**
+     * The {@code "Spring-Boot-Lib"} manifest key.
+     */
     private static final byte[] SPRING_BOOT_LIB_KEY = manifestKeyToBytes("Spring-Boot-Lib");
 
-    /** The {@code "Multi-Release"} manifest key. */
+    /**
+     * The {@code "Multi-Release"} manifest key.
+     */
     private static final byte[] MULTI_RELEASE_KEY = manifestKeyToBytes("Multi-Release");
 
-    /** The {@code "Add-Exports"} manifest key. */
+    /**
+     * The {@code "Add-Exports"} manifest key.
+     */
     private static final byte[] ADD_EXPORTS_KEY = manifestKeyToBytes("Add-Exports");
 
-    /** The {@code "Add-Opens"} manifest key. */
+    /**
+     * The {@code "Add-Opens"} manifest key.
+     */
     private static final byte[] ADD_OPENS_KEY = manifestKeyToBytes("Add-Opens");
 
-    /** The {@code "Automatic-Module-Name"} manifest key. */
+    /**
+     * The {@code "Automatic-Module-Name"} manifest key.
+     */
     private static final byte[] AUTOMATIC_MODULE_NAME_KEY = manifestKeyToBytes("Automatic-Module-Name");
 
-    /** For quickly converting ASCII characters to lower case. */
+    /**
+     * For quickly converting ASCII characters to lower case.
+     */
     private static byte[] toLowerCase = new byte[256];
+
     static {
         for (int i = 32; i < 127; i++) {
             toLowerCase[i] = (byte) Character.toLowerCase((char) i);
@@ -136,7 +184,6 @@ public class LogicalZipFile extends ZipFileSlice {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Construct a logical zipfile from a slice of a physical zipfile.
      *
@@ -151,15 +198,13 @@ public class LogicalZipFile extends ZipFileSlice {
      * @throws InterruptedException
      *             if the thread was interrupted.
      */
-    LogicalZipFile(final ZipFileSlice zipFileSlice, final NestedJarHandler nestedJarHandler, final LogNode log,
-            final boolean enableMultiReleaseVersions) throws IOException, InterruptedException {
+    LogicalZipFile(final ZipFileSlice zipFileSlice, final NestedJarHandler nestedJarHandler, final LogNode log, final boolean enableMultiReleaseVersions) throws IOException, InterruptedException {
         super(zipFileSlice);
         this.enableMultiReleaseVersions = enableMultiReleaseVersions;
         readCentralDirectory(nestedJarHandler, log);
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Extract a value from the manifest, and return the value as a string, along with the index after the
      * terminating newline. Manifest files support three different line terminator types, and entries can be split
@@ -285,133 +330,96 @@ public class LogicalZipFile extends ZipFileSlice {
      * @throws InterruptedException
      *             If the thread was interrupted.
      */
-    private void parseManifest(final FastZipEntry manifestZipEntry, final LogNode log)
-            throws IOException, InterruptedException {
+    private void parseManifest(final FastZipEntry manifestZipEntry, final LogNode log) throws IOException, InterruptedException {
         // Load contents of manifest entry as a byte array
         final byte[] manifest = manifestZipEntry.getSlice().load();
-
         // Find field keys (separated by newlines)
-        for (int i = 0; i < manifest.length;) {
+        for (int i = 0; i < manifest.length; ) {
             // There cannot be any space after a newline before the manifest key, so key starts immediately
             boolean skip = false;
             if (manifest[i] == (byte) '\n' || manifest[i] == (byte) '\r') {
                 // Skip blank lines
                 skip = true;
-
             } else if (keyMatchesAtPosition(manifest, IMPLEMENTATION_TITLE_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + IMPLEMENTATION_TITLE_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + IMPLEMENTATION_TITLE_KEY.length + 1);
                 if (manifestValueAndEndIdx.getKey().equalsIgnoreCase("Java Runtime Environment")) {
                     isJREJar = true;
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, SPECIFICATION_TITLE_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + SPECIFICATION_TITLE_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + SPECIFICATION_TITLE_KEY.length + 1);
                 if (manifestValueAndEndIdx.getKey().equalsIgnoreCase("Java Platform API Specification")) {
                     isJREJar = true;
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, CLASS_PATH_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + CLASS_PATH_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + CLASS_PATH_KEY.length + 1);
                 // Add Class-Path manifest entry values to classpath
                 classPathManifestEntryValue = manifestValueAndEndIdx.getKey();
                 if (log != null) {
                     log.log("Found Class-Path entry in manifest file: " + classPathManifestEntryValue);
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, BUNDLE_CLASSPATH_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + BUNDLE_CLASSPATH_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + BUNDLE_CLASSPATH_KEY.length + 1);
                 // Add Bundle-ClassPath manifest entry values to classpath
                 bundleClassPathManifestEntryValue = manifestValueAndEndIdx.getKey();
                 if (log != null) {
                     log.log("Found Bundle-ClassPath entry in manifest file: " + bundleClassPathManifestEntryValue);
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, SPRING_BOOT_CLASSES_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + SPRING_BOOT_CLASSES_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + SPRING_BOOT_CLASSES_KEY.length + 1);
                 final String springBootClassesFieldVal = manifestValueAndEndIdx.getKey();
-                if (!springBootClassesFieldVal.equals("BOOT-INF/classes")
-                        && !springBootClassesFieldVal.equals("BOOT-INF/classes/")
-                        && !springBootClassesFieldVal.equals("WEB-INF/classes")
-                        && !springBootClassesFieldVal.equals("WEB-INF/classes/")) {
-                    throw new IOException("Spring boot classes are at \"" + springBootClassesFieldVal
-                            + "\" rather than the standard location \"BOOT-INF/classes/\" or \"WEB-INF/classes/\" "
-                            + "-- please report this at https://github.com/classgraph/classgraph/issues");
+                if (!springBootClassesFieldVal.equals("BOOT-INF/classes") && !springBootClassesFieldVal.equals("BOOT-INF/classes/") && !springBootClassesFieldVal.equals("WEB-INF/classes") && !springBootClassesFieldVal.equals("WEB-INF/classes/")) {
+                    throw new IOException("Spring boot classes are at \"" + springBootClassesFieldVal + "\" rather than the standard location \"BOOT-INF/classes/\" or \"WEB-INF/classes/\" " + "-- please report this at https://github.com/classgraph/classgraph/issues");
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, SPRING_BOOT_LIB_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + SPRING_BOOT_LIB_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + SPRING_BOOT_LIB_KEY.length + 1);
                 final String springBootLibFieldVal = manifestValueAndEndIdx.getKey();
-                if (!springBootLibFieldVal.equals("BOOT-INF/lib") && !springBootLibFieldVal.equals("BOOT-INF/lib/")
-                        && !springBootLibFieldVal.equals("WEB-INF/lib")
-                        && !springBootLibFieldVal.equals("WEB-INF/lib/")) {
-                    throw new IOException("Spring boot lib jars are at \"" + springBootLibFieldVal
-                            + "\" rather than the standard location \"BOOT-INF/lib/\" or \"WEB-INF/lib/\" "
-                            + "-- please report this at https://github.com/classgraph/classgraph/issues");
+                if (!springBootLibFieldVal.equals("BOOT-INF/lib") && !springBootLibFieldVal.equals("BOOT-INF/lib/") && !springBootLibFieldVal.equals("WEB-INF/lib") && !springBootLibFieldVal.equals("WEB-INF/lib/")) {
+                    throw new IOException("Spring boot lib jars are at \"" + springBootLibFieldVal + "\" rather than the standard location \"BOOT-INF/lib/\" or \"WEB-INF/lib/\" " + "-- please report this at https://github.com/classgraph/classgraph/issues");
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, MULTI_RELEASE_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + MULTI_RELEASE_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + MULTI_RELEASE_KEY.length + 1);
                 if (manifestValueAndEndIdx.getKey().equalsIgnoreCase("true")) {
                     isMultiReleaseJar = true;
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, ADD_EXPORTS_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + ADD_EXPORTS_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + ADD_EXPORTS_KEY.length + 1);
                 addExportsManifestEntryValue = manifestValueAndEndIdx.getKey();
                 if (log != null) {
                     log.log("Found Add-Exports entry in manifest file: " + addExportsManifestEntryValue);
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, ADD_OPENS_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + ADD_OPENS_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + ADD_OPENS_KEY.length + 1);
                 addExportsManifestEntryValue = manifestValueAndEndIdx.getKey();
                 if (log != null) {
                     log.log("Found Add-Opens entry in manifest file: " + addOpensManifestEntryValue);
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else if (keyMatchesAtPosition(manifest, AUTOMATIC_MODULE_NAME_KEY, i)) {
-                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest,
-                        i + AUTOMATIC_MODULE_NAME_KEY.length + 1);
+                final Entry<String, Integer> manifestValueAndEndIdx = getManifestValue(manifest, i + AUTOMATIC_MODULE_NAME_KEY.length + 1);
                 automaticModuleNameManifestEntryValue = manifestValueAndEndIdx.getKey();
                 if (log != null) {
-                    log.log("Found Automatic-Module-Name entry in manifest file: "
-                            + automaticModuleNameManifestEntryValue);
+                    log.log("Found Automatic-Module-Name entry in manifest file: " + automaticModuleNameManifestEntryValue);
                 }
                 i = manifestValueAndEndIdx.getValue();
-
             } else {
-
                 // Key name was unrecognized -- skip to next key
                 skip = true;
             }
-
             if (skip) {
                 // Field key didn't match -- skip to next key (after next newline that is not followed by a space)
                 for (; i < manifest.length - 2; i++) {
-                    if (manifest[i] == (byte) '\r' && manifest[i + 1] == (byte) '\n'
-                            && manifest[i + 2] != (byte) ' ') {
+                    if (manifest[i] == (byte) '\r' && manifest[i + 1] == (byte) '\n' && manifest[i + 2] != (byte) ' ') {
                         i += 2;
                         break;
-                    } else if ((manifest[i] == (byte) '\r' || manifest[i] == (byte) '\n')
-                            && manifest[i + 1] != (byte) ' ') {
+                    } else if ((manifest[i] == (byte) '\r' || manifest[i] == (byte) '\n') && manifest[i + 1] != (byte) ' ') {
                         i++;
                         break;
                     }
@@ -424,10 +432,9 @@ public class LogicalZipFile extends ZipFileSlice {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Read the central directory of the zipfile.
-     * 
+     *
      * @param nestedJarHandler
      *            the nested jar handler
      * @param log
@@ -438,14 +445,11 @@ public class LogicalZipFile extends ZipFileSlice {
      *             if the thread was interrupted.
      */
     @SuppressWarnings("resource")
-    private void readCentralDirectory(final NestedJarHandler nestedJarHandler, final LogNode log)
-            throws IOException, InterruptedException {
+    private void readCentralDirectory(final NestedJarHandler nestedJarHandler, final LogNode log) throws IOException, InterruptedException {
         if (slice.sliceLength < 22) {
             throw new IOException("Zipfile too short to have a central directory");
         }
-
         final RandomAccessReader reader = slice.randomAccessReader();
-
         // Scan for End Of Central Directory (EOCD) signature. Final comment can be up to 64kB in length,
         // so need to scan back that far to determine if this is a valid zipfile. However for speed,
         // initially just try reading back a maximum of 32 characters.
@@ -466,8 +470,9 @@ public class LogicalZipFile extends ZipFileSlice {
                 // Should not happen
                 throw new IOException("Zipfile is truncated");
             }
-            try (final ArraySlice arraySlice = new ArraySlice(eocdBytes, /* isDeflatedZipEntry = */ false,
-                    /* inflatedLengthHint = */ 0L, nestedJarHandler)) {
+            try (final ArraySlice arraySlice = new ArraySlice(eocdBytes, /* isDeflatedZipEntry = */
+            false, /* inflatedLengthHint = */
+            0L, nestedJarHandler)) {
                 final RandomAccessReader eocdReader = arraySlice.randomAccessReader();
                 for (long i = eocdBytes.length - 22L; i >= 0L; --i) {
                     if (eocdReader.readUnsignedInt(i) == 0x06054b50L) {
@@ -481,14 +486,12 @@ public class LogicalZipFile extends ZipFileSlice {
             throw new IOException("Jarfile central directory signature not found: " + getPath());
         }
         long numEnt = reader.readUnsignedShort(eocdPos + 8);
-        if (reader.readUnsignedShort(eocdPos + 4) > 0 || reader.readUnsignedShort(eocdPos + 6) > 0
-                || numEnt != reader.readUnsignedShort(eocdPos + 10)) {
+        if (reader.readUnsignedShort(eocdPos + 4) > 0 || reader.readUnsignedShort(eocdPos + 6) > 0 || numEnt != reader.readUnsignedShort(eocdPos + 10)) {
             throw new IOException("Multi-disk jarfiles not supported: " + getPath());
         }
         long cenSize = reader.readUnsignedInt(eocdPos + 12);
         long cenOff = reader.readUnsignedInt(eocdPos + 16);
         long cenPos = eocdPos - cenSize;
-
         // Check for Zip64 End Of Central Directory Locator record
         final long zip64cdLocIdx = eocdPos - 20;
         if (zip64cdLocIdx >= 0 && reader.readUnsignedInt(zip64cdLocIdx) == 0x07064b50L) {
@@ -497,12 +500,10 @@ public class LogicalZipFile extends ZipFileSlice {
             }
             final long eocdPos64 = reader.readLong(zip64cdLocIdx + 8);
             if (reader.readUnsignedInt(eocdPos64) != 0x06064b50L) {
-                throw new IOException("Zip64 central directory at location " + eocdPos64
-                        + " does not have Zip64 central directory header: " + getPath());
+                throw new IOException("Zip64 central directory at location " + eocdPos64 + " does not have Zip64 central directory header: " + getPath());
             }
             final long numEnt64 = reader.readLong(eocdPos64 + 24);
-            if (reader.readUnsignedInt(eocdPos64 + 16) > 0 || reader.readUnsignedInt(eocdPos64 + 20) > 0
-                    || numEnt64 != reader.readLong(eocdPos64 + 32)) {
+            if (reader.readUnsignedInt(eocdPos64 + 16) > 0 || reader.readUnsignedInt(eocdPos64 + 20) > 0 || numEnt64 != reader.readLong(eocdPos64 + 32)) {
                 throw new IOException("Multi-disk jarfiles not supported: " + getPath());
             }
             if (numEnt == 0xffff) {
@@ -511,38 +512,29 @@ public class LogicalZipFile extends ZipFileSlice {
                 // Entry size mismatch -- trigger manual counting of entries
                 numEnt = -1L;
             }
-
             final long cenSize64 = reader.readLong(eocdPos64 + 40);
             if (cenSize == 0xffffffffL) {
                 cenSize = cenSize64;
             } else if (cenSize != cenSize64) {
-                throw new IOException(
-                        "Mismatch in central directory size: " + cenSize + " vs. " + cenSize64 + ": " + getPath());
+                throw new IOException("Mismatch in central directory size: " + cenSize + " vs. " + cenSize64 + ": " + getPath());
             }
-
             // Recalculate the central directory position
             cenPos = eocdPos64 - cenSize;
-
             final long cenOff64 = reader.readLong(eocdPos64 + 48);
             if (cenOff == 0xffffffffL) {
                 cenOff = cenOff64;
             } else if (cenOff != cenOff64) {
-                throw new IOException(
-                        "Mismatch in central directory offset: " + cenOff + " vs. " + cenOff64 + ": " + getPath());
+                throw new IOException("Mismatch in central directory offset: " + cenOff + " vs. " + cenOff64 + ": " + getPath());
             }
         }
-
         if (cenSize > eocdPos) {
-            throw new IOException(
-                    "Central directory size out of range: " + cenSize + " vs. " + eocdPos + ": " + getPath());
+            throw new IOException("Central directory size out of range: " + cenSize + " vs. " + eocdPos + ": " + getPath());
         }
-
         // Get offset of first local file header
         final long locPos = cenPos - cenOff;
         if (locPos < 0) {
             throw new IOException("Local file header offset out of range: " + locPos + ": " + getPath());
         }
-
         // Read entries into a byte array, if central directory is smaller than 2GB. If central directory
         // is larger than 2GB, need to read each entry field from the file directly using ZipFileSliceReader.
         RandomAccessReader cenReader;
@@ -552,8 +544,9 @@ public class LogicalZipFile extends ZipFileSlice {
             // the slice can be accessed without adding cenPos to each read offset, so that this slice or
             // the slice in the "else" clause below are accessed with the same index, which is the offset
             // from the start of the central directory).
-            cenReader = slice.slice(cenPos, cenSize, /* isDeflatedZipEntry = */ false, /* inflatedSizeHint = */ 0L)
-                    .randomAccessReader();
+            cenReader = slice.slice(cenPos, cenSize, /* isDeflatedZipEntry = */
+            false, /* inflatedSizeHint = */
+            0L).randomAccessReader();
         } else {
             // Read the central directory into RAM for speed, then wrap it in an ArraySlice
             // (random access is faster for ArraySlice than for FileSlice)
@@ -562,18 +555,17 @@ public class LogicalZipFile extends ZipFileSlice {
                 // Should not happen
                 throw new IOException("Zipfile is truncated");
             }
-            cenReader = new ArraySlice(entryBytes, /* isDeflatedZipEntry = */ false, /* inflatedSizeHint = */ 0L,
-                    nestedJarHandler).randomAccessReader();
+            cenReader = new ArraySlice(entryBytes, /* isDeflatedZipEntry = */
+            false, /* inflatedSizeHint = */
+            0L, nestedJarHandler).randomAccessReader();
         }
-
         if (numEnt == -1L) {
             // numEnt and numEnt64 were inconsistent -- manually count entries
             numEnt = 0;
-            for (long entOff = 0; entOff + 46 <= cenSize;) {
+            for (long entOff = 0; entOff + 46 <= cenSize; ) {
                 final long sig = cenReader.readUnsignedInt(entOff);
                 if (sig != 0x02014b50L) {
-                    throw new IOException("Invalid central directory signature: 0x"
-                            + Integer.toString((int) sig, 16) + ": " + getPath());
+                    throw new IOException("Invalid central directory signature: 0x" + Integer.toString((int) sig, 16) + ": " + getPath());
                 }
                 final int filenameLen = cenReader.readUnsignedShort(entOff + 28);
                 final int extraFieldLen = cenReader.readUnsignedShort(entOff + 30);
@@ -582,20 +574,16 @@ public class LogicalZipFile extends ZipFileSlice {
                 numEnt++;
             }
         }
-
         //  Can't have more than (Integer.MAX_VALUE - 8) entries, since they are stored in an ArrayList
         if (numEnt > FileUtils.MAX_BUFFER_SIZE) {
             // One alternative in this (impossibly rare) situation would be to return only the first 2B entries
             throw new IOException("Too many zipfile entries: " + numEnt);
         }
-
         // Make sure there's no DoS attack vector by using a fake number of entries
         if (numEnt > cenSize / 46) {
             // The smallest directory entry is 46 bytes in size
-            throw new IOException("Too many zipfile entries: " + numEnt + " (expected a max of " + cenSize / 46
-                    + " based on central directory size)");
+            throw new IOException("Too many zipfile entries: " + numEnt + " (expected a max of " + cenSize / 46 + " based on central directory size)");
         }
-
         // Enumerate entries
         entries = new ArrayList<>((int) numEnt);
         FastZipEntry manifestZipEntry = null;
@@ -604,14 +592,12 @@ public class LogicalZipFile extends ZipFileSlice {
             for (long entOff = 0; entOff + 46 <= cenSize; entOff += entSize) {
                 final long sig = cenReader.readUnsignedInt(entOff);
                 if (sig != 0x02014b50L) {
-                    throw new IOException("Invalid central directory signature: 0x"
-                            + Integer.toString((int) sig, 16) + ": " + getPath());
+                    throw new IOException("Invalid central directory signature: 0x" + Integer.toString((int) sig, 16) + ": " + getPath());
                 }
                 final int filenameLen = cenReader.readUnsignedShort(entOff + 28);
                 final int extraFieldLen = cenReader.readUnsignedShort(entOff + 30);
                 final int commentLen = cenReader.readUnsignedShort(entOff + 32);
                 entSize = 46 + filenameLen + extraFieldLen + commentLen;
-
                 // Get and sanitize entry name
                 final long filenameStartOff = entOff + 46;
                 final long filenameEndOff = filenameStartOff + filenameLen;
@@ -622,13 +608,13 @@ public class LogicalZipFile extends ZipFileSlice {
                     break;
                 }
                 final String entryName = cenReader.readString(filenameStartOff, filenameLen);
-                String entryNameSanitized = FileUtils.sanitizeEntryPath(entryName, /* removeInitialSlash = */ true,
-                        /* removeFinalSlash = */ false);
+                String entryNameSanitized = FileUtils.sanitizeEntryPath(entryName, /* removeInitialSlash = */
+                true, /* removeFinalSlash = */
+                false);
                 if (entryNameSanitized.isEmpty() || entryName.endsWith("/")) {
                     // Skip directory entries
                     continue;
                 }
-
                 // Check entry flag bits
                 final int flags = cenReader.readUnsignedShort(entOff + 8);
                 if ((flags & 1) != 0) {
@@ -637,34 +623,31 @@ public class LogicalZipFile extends ZipFileSlice {
                     }
                     continue;
                 }
-
                 // Check compression method
                 final int compressionMethod = cenReader.readUnsignedShort(entOff + 10);
-                if (compressionMethod != /* stored */ 0 && compressionMethod != /* deflated */ 8) {
+                if (compressionMethod != /* stored */
+                0 && compressionMethod != /* deflated */
+                8) {
                     if (log != null) {
-                        log.log("Skipping zip entry with invalid compression method " + compressionMethod + ": "
-                                + entryNameSanitized);
+                        log.log("Skipping zip entry with invalid compression method " + compressionMethod + ": " + entryNameSanitized);
                     }
                     continue;
                 }
-                final boolean isDeflated = compressionMethod == /* deflated */ 8;
-
+                final boolean isDeflated = compressionMethod == /* deflated */
+                8;
                 // Get compressed and uncompressed size
                 long compressedSize = (cenReader.readUnsignedInt(entOff + 20));
                 long uncompressedSize = (cenReader.readUnsignedInt(entOff + 24));
-
                 // Get external file attributes
                 final int fileAttributes = cenReader.readUnsignedShort(entOff + 40);
-
                 long pos = cenReader.readUnsignedInt(entOff + 42);
-
                 // Check for Zip64 header in extra fields
                 // See:
                 // https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
                 // https://github.com/LuaDist/zip/blob/master/proginfo/extrafld.txt
                 long lastModifiedMillis = 0L;
                 if (extraFieldLen > 0) {
-                    for (int extraFieldOff = 0; extraFieldOff + 4 < extraFieldLen;) {
+                    for (int extraFieldOff = 0; extraFieldOff + 4 < extraFieldLen; ) {
                         final long tagOff = filenameEndOff + extraFieldOff;
                         final int tag = cenReader.readUnsignedShort(tagOff);
                         final int size = cenReader.readUnsignedShort(tagOff + 2);
@@ -681,15 +664,13 @@ public class LogicalZipFile extends ZipFileSlice {
                             if (uncompressedSize == 0xffffffffL) {
                                 uncompressedSize = uncompressedSize64;
                             } else if (uncompressedSize != uncompressedSize64) {
-                                throw new IOException("Mismatch in uncompressed size: " + uncompressedSize + " vs. "
-                                        + uncompressedSize64 + ": " + entryNameSanitized);
+                                throw new IOException("Mismatch in uncompressed size: " + uncompressedSize + " vs. " + uncompressedSize64 + ": " + entryNameSanitized);
                             }
                             final long compressedSize64 = cenReader.readLong(tagOff + 4 + 8);
                             if (compressedSize == 0xffffffffL) {
                                 compressedSize = compressedSize64;
                             } else if (compressedSize != compressedSize64) {
-                                throw new IOException("Mismatch in compressed size: " + compressedSize + " vs. "
-                                        + compressedSize64 + ": " + entryNameSanitized);
+                                throw new IOException("Mismatch in compressed size: " + compressedSize + " vs. " + compressedSize64 + ": " + entryNameSanitized);
                             }
                             // Only compressed size and uncompressed size are required fields
                             if (size >= 28) {
@@ -697,47 +678,39 @@ public class LogicalZipFile extends ZipFileSlice {
                                 if (pos == 0xffffffffL) {
                                     pos = pos64;
                                 } else if (pos != pos64) {
-                                    throw new IOException("Mismatch in entry pos: " + pos + " vs. " + pos64 + ": "
-                                            + entryNameSanitized);
+                                    throw new IOException("Mismatch in entry pos: " + pos + " vs. " + pos64 + ": " + entryNameSanitized);
                                 }
                             }
                             break;
-
                         } else if (tag == 0x5455 && size >= 5) {
                             // Extended Unix timestamp
                             final int bits = cenReader.readUnsignedByte(tagOff + 4 + 0);
                             if ((bits & 1) == 1 && size >= 5 + 8) {
                                 lastModifiedMillis = cenReader.readLong(tagOff + 4 + 1) * 1000L;
                             }
-
                         } else if (tag == 0x5855 && size >= 20) {
                             // Unix extra field (deprecated)
                             lastModifiedMillis = cenReader.readLong(tagOff + 4 + 8) * 1000L;
                             // There are also optional UID and GID fields in this extra field (currently ignored)
-
                         } else if (tag == 0x7855) {
                             // Info-ZIP Unix UID and GID fields (currently ignored)
-
                         } else if (tag == 0x7075) {
                             // Info-ZIP Unicode path extra field
                             final int version = cenReader.readUnsignedByte(tagOff + 4 + 0);
                             if (version != 1) {
-                                throw new IOException("Unknown Unicode entry name format " + version
-                                        + " in extra field: " + entryNameSanitized);
+                                throw new IOException("Unknown Unicode entry name format " + version + " in extra field: " + entryNameSanitized);
                             } else if (size > 9) {
                                 // Replace non-Unicode entry name with Unicode version
                                 try {
                                     entryNameSanitized = cenReader.readString(tagOff + 9, size - 9);
                                 } catch (final IllegalArgumentException e) {
-                                    throw new IOException("Malformed extended Unicode entry name for entry: "
-                                            + entryNameSanitized);
+                                    throw new IOException("Malformed extended Unicode entry name for entry: " + entryNameSanitized);
                                 }
                             }
                         }
                         extraFieldOff += 4 + size;
                     }
                 }
-
                 int lastModifiedTimeMSDOS = 0;
                 int lastModifiedDateMSDOS = 0;
                 if (lastModifiedMillis == 0L) {
@@ -745,18 +718,15 @@ public class LogicalZipFile extends ZipFileSlice {
                     lastModifiedTimeMSDOS = cenReader.readUnsignedShort(entOff + 12);
                     lastModifiedDateMSDOS = cenReader.readUnsignedShort(entOff + 14);
                 }
-
                 if (compressedSize < 0) {
                     if (log != null) {
-                        log.log("Skipping zip entry with invalid compressed size (" + compressedSize + "): "
-                                + entryNameSanitized);
+                        log.log("Skipping zip entry with invalid compressed size (" + compressedSize + "): " + entryNameSanitized);
                     }
                     continue;
                 }
                 if (uncompressedSize < 0) {
                     if (log != null) {
-                        log.log("Skipping zip entry with invalid uncompressed size (" + uncompressedSize + "): "
-                                + entryNameSanitized);
+                        log.log("Skipping zip entry with invalid uncompressed size (" + uncompressedSize + "): " + entryNameSanitized);
                     }
                     continue;
                 }
@@ -766,12 +736,10 @@ public class LogicalZipFile extends ZipFileSlice {
                     }
                     continue;
                 }
-
                 final long locHeaderPos = locPos + pos;
                 if (locHeaderPos < 0) {
                     if (log != null) {
-                        log.log("Skipping zip entry with invalid loc header position (" + locHeaderPos + "): "
-                                + entryNameSanitized);
+                        log.log("Skipping zip entry with invalid loc header position (" + locHeaderPos + "): " + entryNameSanitized);
                     }
                     continue;
                 }
@@ -781,13 +749,9 @@ public class LogicalZipFile extends ZipFileSlice {
                     }
                     continue;
                 }
-
                 // Add zip entry
-                final FastZipEntry entry = new FastZipEntry(this, locHeaderPos, entryNameSanitized, isDeflated,
-                        compressedSize, uncompressedSize, lastModifiedMillis, lastModifiedTimeMSDOS,
-                        lastModifiedDateMSDOS, fileAttributes, enableMultiReleaseVersions);
+                final FastZipEntry entry = new FastZipEntry(this, locHeaderPos, entryNameSanitized, isDeflated, compressedSize, uncompressedSize, lastModifiedMillis, lastModifiedTimeMSDOS, lastModifiedDateMSDOS, fileAttributes, enableMultiReleaseVersions);
                 entries.add(entry);
-
                 // Record manifest entry
                 if (entry.entryName.equals(MANIFEST_PATH)) {
                     manifestZipEntry = entry;
@@ -796,23 +760,19 @@ public class LogicalZipFile extends ZipFileSlice {
         } catch (EOFException | IndexOutOfBoundsException e) {
             // Stop reading entries if any entry is not within file
             if (log != null) {
-                log.log("Reached premature EOF"
-                        + (entries.isEmpty() ? "" : " after reading zip entry " + entries.get(entries.size() - 1)));
+                log.log("Reached premature EOF" + (entries.isEmpty() ? "" : " after reading zip entry " + entries.get(entries.size() - 1)));
             }
         }
-
         // Parse manifest file, if present
         if (manifestZipEntry != null) {
             parseManifest(manifestZipEntry, log);
         }
-
         // For multi-release jars, drop any older or non-versioned entries that are masked by the most recent
         // version-specific entry
         if (isMultiReleaseJar) {
             if (VersionFinder.JAVA_MAJOR_VERSION < 9) {
                 if (log != null) {
-                    log.log("This is a multi-release jar, but JRE version " + VersionFinder.JAVA_MAJOR_VERSION
-                            + " does not support multi-release jars");
+                    log.log("This is a multi-release jar, but JRE version " + VersionFinder.JAVA_MAJOR_VERSION + " does not support multi-release jars");
                 }
             } else {
                 if (log != null) {
@@ -825,13 +785,10 @@ public class LogicalZipFile extends ZipFileSlice {
                     }
                     final List<Integer> versionsFoundSorted = new ArrayList<>(versionsFound);
                     CollectionUtils.sortIfNotEmpty(versionsFoundSorted);
-                    log.log("This is a multi-release jar, with versions: "
-                            + StringUtils.join(", ", versionsFoundSorted));
+                    log.log("This is a multi-release jar, with versions: " + StringUtils.join(", ", versionsFoundSorted));
                 }
-
                 // Sort in decreasing order of version in preparation for version masking
                 CollectionUtils.sortIfNotEmpty(entries);
-
                 // Mask files that appear in multiple version sections, so that there is only one entry
                 // for each unversioned path, i.e. the versioned path with the highest version number
                 final List<FastZipEntry> unversionedZipEntriesMasked = new ArrayList<>(entries.size());
@@ -839,15 +796,12 @@ public class LogicalZipFile extends ZipFileSlice {
                 for (final FastZipEntry versionedZipEntry : entries) {
                     if (!unversionedPathToVersionedPath.containsKey(versionedZipEntry.entryNameUnversioned)) {
                         // This is the first FastZipEntry for this entry's unversioned path
-                        unversionedPathToVersionedPath.put(versionedZipEntry.entryNameUnversioned,
-                                versionedZipEntry.entryName);
+                        unversionedPathToVersionedPath.put(versionedZipEntry.entryNameUnversioned, versionedZipEntry.entryName);
                         unversionedZipEntriesMasked.add(versionedZipEntry);
                     } else if (log != null) {
-                        log.log(unversionedPathToVersionedPath.get(versionedZipEntry.entryNameUnversioned)
-                                + " masks " + versionedZipEntry.entryName);
+                        log.log(unversionedPathToVersionedPath.get(versionedZipEntry.entryNameUnversioned) + " masks " + versionedZipEntry.entryName);
                     }
                 }
-
                 // Override entries with version-masked entries
                 entries = unversionedZipEntriesMasked;
             }
@@ -855,15 +809,14 @@ public class LogicalZipFile extends ZipFileSlice {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     @Override
     public boolean equals(final Object o) {
-        return super.equals(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -871,6 +824,6 @@ public class LogicalZipFile extends ZipFileSlice {
      */
     @Override
     public String toString() {
-        return getPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

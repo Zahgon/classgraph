@@ -35,13 +35,20 @@ import java.lang.reflect.Field;
  * parameter value.
  */
 public class AnnotationEnumValue extends ScanResultObject implements Comparable<AnnotationEnumValue> {
-    /** The class name. */
+
+    /**
+     * The class name.
+     */
     private String className;
 
-    /** The value name. */
+    /**
+     * The value name.
+     */
     private String valueName;
 
-    /** Default constructor for deserialization. */
+    /**
+     * Default constructor for deserialization.
+     */
     AnnotationEnumValue() {
         super();
     }
@@ -61,96 +68,34 @@ public class AnnotationEnumValue extends ScanResultObject implements Comparable<
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the class name.
-     *
-     * @return The name of the enum class.
-     */
     @Override
     public String getClassName() {
-        return className;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value name.
-     *
-     * @return The name of the enum const value.
-     */
     public String getValueName() {
-        return valueName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name.
-     *
-     * @return The fully-qualified name of the enum constant value, i.e. ({@link #getClassName()} +
-     *         {#getValueName()}).
-     */
     public String getName() {
-        return className + "." + valueName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Loads the enum class, instantiates the enum constants for the class, and returns the enum constant value
-     * represented by this {@link AnnotationEnumValue}.
-     * 
-     * @param ignoreExceptions
-     *            If true, ignore classloading exceptions and return null on failure.
-     * @return The enum constant value represented by this {@link AnnotationEnumValue}
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded and ignoreExceptions was false, or if the enum constant is
-     *             invalid.
-     */
     public Object loadClassAndReturnEnumValue(final boolean ignoreExceptions) throws IllegalArgumentException {
-        final Class<?> classRef = super.loadClass(ignoreExceptions);
-        if (classRef == null) {
-            if (ignoreExceptions) {
-                return null;
-            } else {
-                throw new IllegalArgumentException("Enum class " + className + " could not be loaded");
-            }
-        }
-        if (!classRef.isEnum()) {
-            throw new IllegalArgumentException("Class " + className + " is not an enum");
-        }
-        Field field;
-        try {
-            field = classRef.getDeclaredField(valueName);
-        } catch (final ReflectiveOperationException | SecurityException e) {
-            throw new IllegalArgumentException("Could not find enum constant " + this, e);
-        }
-        if (!field.isEnumConstant()) {
-            throw new IllegalArgumentException("Field " + this + " is not an enum constant");
-        }
-        try {
-            return field.get(null);
-        } catch (final ReflectiveOperationException | SecurityException e) {
-            throw new IllegalArgumentException("Field " + this + " is not accessible", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Loads the enum class, instantiates the enum constants for the class, and returns the enum constant value
-     * represented by this {@link AnnotationEnumValue}.
-     * 
-     * @return The enum constant value represented by this {@link AnnotationEnumValue}
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded, or the enum constant is invalid.
-     */
     public Object loadClassAndReturnEnumValue() throws IllegalArgumentException {
-        return loadClassAndReturnEnumValue(/* ignoreExceptions = */ false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     @Override
     public int compareTo(final AnnotationEnumValue o) {
-        final int diff = className.compareTo(o.className);
-        return diff == 0 ? valueName.compareTo(o.valueName) : diff;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -158,12 +103,7 @@ public class AnnotationEnumValue extends ScanResultObject implements Comparable<
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof AnnotationEnumValue)) {
-            return false;
-        }
-        return compareTo((AnnotationEnumValue) obj) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -171,13 +111,11 @@ public class AnnotationEnumValue extends ScanResultObject implements Comparable<
      */
     @Override
     public int hashCode() {
-        return className.hashCode() * 11 + valueName.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void toString(final boolean useSimpleNames, final StringBuilder buf) {
-        buf.append(useSimpleNames ? ClassInfo.getSimpleName(className) : className);
-        buf.append('.');
-        buf.append(valueName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,7 +31,6 @@ package io.github.classgraph;
 import java.lang.annotation.Annotation;
 import java.lang.annotation.Repeatable;
 import java.lang.reflect.Modifier;
-
 import nonapi.io.github.classgraph.utils.Assert;
 
 /**
@@ -39,13 +38,20 @@ import nonapi.io.github.classgraph.utils.Assert;
  * classfile for the class.
  */
 public abstract class ClassMemberInfo extends ScanResultObject implements HasName {
-    /** Defining class name. */
+
+    /**
+     * Defining class name.
+     */
     protected String declaringClassName;
 
-    /** The name of the class member. */
+    /**
+     * The name of the class member.
+     */
     protected String name;
 
-    /** Class member modifiers. */
+    /**
+     * Class member modifiers.
+     */
     protected int modifiers;
 
     /**
@@ -60,13 +66,19 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      */
     protected String typeSignatureStr;
 
-    /** The annotation on the class member, if any. */
+    /**
+     * The annotation on the class member, if any.
+     */
     protected AnnotationInfoList annotationInfo;
 
-    /** The annotation infos, once they are loaded */
+    /**
+     * The annotation infos, once they are loaded
+     */
     private AnnotationInfoList annotationInfoRef;
 
-    /** Default constructor for deserialization. */
+    /**
+     * Default constructor for deserialization.
+     */
     ClassMemberInfo() {
         super();
     }
@@ -87,9 +99,7 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      * @param annotationInfo
      *            {@link AnnotationInfo} for any annotations on the class member.
      */
-    public ClassMemberInfo(final String definingClassName, final String memberName, final int modifiers,
-            final String typeDescriptorStr, final String typeSignatureStr,
-            final AnnotationInfoList annotationInfo) {
+    public ClassMemberInfo(final String definingClassName, final String memberName, final int modifiers, final String typeDescriptorStr, final String typeSignatureStr, final AnnotationInfoList annotationInfo) {
         super();
         this.declaringClassName = definingClassName;
         this.name = memberName;
@@ -100,50 +110,24 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the {@link ClassInfo} object for the class that declares this class member.
-     *
-     * @return The {@link ClassInfo} object for the declaring class.
-     *
-     * @see #getClassName()
-     */
     @Override
     public ClassInfo getClassInfo() {
-        return super.getClassInfo();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the class that declares this member.
-     *
-     * @return The name of the declaring class.
-     *
-     * @see #getClassInfo()
-     */
     @Override
     public String getClassName() {
-        return declaringClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the class member.
-     *
-     * @return The name of the class member.
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Returns the modifier bits for the class member.
-     *
-     * @return The modifier bits for the class member.
-     */
     public int getModifiers() {
-        return modifiers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -153,62 +137,31 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      */
     public abstract String getModifiersStr();
 
-    /**
-     * Returns true if this class member is public.
-     *
-     * @return True if the class member is public.
-     */
     public boolean isPublic() {
-        return Modifier.isPublic(modifiers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this class member is private.
-     *
-     * @return True if the class member is private.
-     */
     public boolean isPrivate() {
-        return Modifier.isPrivate(modifiers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this class member is protected.
-     *
-     * @return True if the class member is protected.
-     */
     public boolean isProtected() {
-        return Modifier.isProtected(modifiers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this class member is static.
-     *
-     * @return True if the class member is static.
-     */
     public boolean isStatic() {
-        return Modifier.isStatic(modifiers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this class member is final.
-     *
-     * @return True if the class member is final.
-     */
     public boolean isFinal() {
-        return Modifier.isFinal(modifiers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this class member is synthetic.
-     *
-     * @return True if the class member is synthetic.
-     */
     public boolean isSynthetic() {
-        return (modifiers & 0x1000) != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Returns the parsed type descriptor for the class member, which will not include type parameters. If you need
      * generic type parameters, call {@link #getTypeSignature()} instead.
@@ -217,14 +170,8 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      */
     public abstract HierarchicalTypeSignature getTypeDescriptor();
 
-    /**
-     * Returns the type descriptor string for the class member, which will not include type parameters. If you need
-     * generic type parameters, call {@link #getTypeSignatureStr()} instead.
-     *
-     * @return The type descriptor string for the class member.
-     */
     public String getTypeDescriptorStr() {
-        return typeDescriptorStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -240,15 +187,8 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      */
     public abstract HierarchicalTypeSignature getTypeSignature();
 
-    /**
-     * Returns the type signature string for the class member, possibly including type parameters. If this returns
-     * null, indicating that no type signature information is available for this class member, call
-     * {@link #getTypeDescriptorStr()} instead.
-     *
-     * @return The type signature string for the class member, or null if not available.
-     */
     public String getTypeSignatureStr() {
-        return typeSignatureStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -261,121 +201,36 @@ public abstract class ClassMemberInfo extends ScanResultObject implements HasNam
      */
     public abstract HierarchicalTypeSignature getTypeSignatureOrTypeDescriptor();
 
-    /**
-     * Returns the type signature string for the class member, possibly including type parameters. If the type
-     * signature string is null, indicating that no type signature information is available for this class member,
-     * returns the type descriptor string instead.
-     *
-     * @return The type signature string for the class member, or if not available, the type descriptor string for
-     *         the class member.
-     */
     public String getTypeSignatureOrTypeDescriptorStr() {
-        if (typeSignatureStr != null) {
-            return typeSignatureStr;
-        }
-        return typeDescriptorStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get a list of annotations on this class member, along with any annotation parameter values, wrapped in
-     * {@link AnnotationInfo} objects.
-     *
-     * @return A list of annotations on this class member, along with any annotation parameter values, wrapped in
-     *         {@link AnnotationInfo} objects, or the empty list if none.
-     */
     public AnnotationInfoList getAnnotationInfo() {
-        synchronized (this) {
-            if (annotationInfoRef != null) {
-                return annotationInfoRef;
-            }
-
-            if (!scanResult.scanSpec.enableAnnotationInfo) {
-                throw new IllegalArgumentException("Please call ClassGraph#enableAnnotationInfo() before #scan()");
-            }
-
-            annotationInfoRef = annotationInfo == null ? AnnotationInfoList.EMPTY_LIST
-                    : AnnotationInfoList.getIndirectAnnotations(annotationInfo, /* annotatedClass = */ null);
-            return annotationInfoRef;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the non-{@link Repeatable} annotation on this class member, or null if the class member does not have
-     * the annotation. (Use {@link #getAnnotationInfoRepeatable(Class)} for {@link Repeatable} annotations.)
-     *
-     * @param annotation
-     *            The annotation.
-     * @return An {@link AnnotationInfo} object representing the annotation on this class member, or null if the
-     *         class member does not have the annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return getAnnotationInfo(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the named non-{@link Repeatable} annotation on this class member, or null if the class member does not
-     * have the named annotation. (Use {@link #getAnnotationInfoRepeatable(String)} for {@link Repeatable}
-     * annotations.)
-     *
-     * @param annotationName
-     *            The annotation name.
-     * @return An {@link AnnotationInfo} object representing the named annotation on this class member, or null if
-     *         the class member does not have the named annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final String annotationName) {
-        return getAnnotationInfo().get(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the {@link Repeatable} annotation on this class member, or the empty list if the class member does not
-     * have the annotation.
-     *
-     * @param annotation
-     *            The annotation.
-     * @return An {@link AnnotationInfoList} of all instances of the annotation on this class member, or the empty
-     *         list if the class member does not have the annotation.
-     */
     public AnnotationInfoList getAnnotationInfoRepeatable(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return getAnnotationInfoRepeatable(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the named {@link Repeatable} annotation on this class member, or the empty list if the class member
-     * does not have the named annotation.
-     *
-     * @param annotationName
-     *            The annotation name.
-     * @return An {@link AnnotationInfoList} of all instances of the named annotation on this class member, or the
-     *         empty list if the class member does not have the named annotation.
-     */
     public AnnotationInfoList getAnnotationInfoRepeatable(final String annotationName) {
-        return getAnnotationInfo().getRepeatable(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the class member has a given annotation.
-     *
-     * @param annotation
-     *            The annotation.
-     * @return true if this class member has the annotation.
-     */
     public boolean hasAnnotation(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return hasAnnotation(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the class member has a given named annotation.
-     *
-     * @param annotationName
-     *            The name of an annotation.
-     * @return true if this class member has the named annotation.
-     */
     public boolean hasAnnotation(final String annotationName) {
-        return getAnnotationInfo().containsName(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

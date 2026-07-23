@@ -39,7 +39,10 @@ import java.util.Map;
  *            the element type
  */
 public class MappableInfoList<T extends HasName> extends InfoList<T> {
-    /** serialVersionUID */
+
+    /**
+     * serialVersionUID
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -69,53 +72,16 @@ public class MappableInfoList<T extends HasName> extends InfoList<T> {
         super(infoCollection);
     }
 
-    /**
-     * Get an index for this list, as a map from the name of each list item (obtained by calling {@code getName()}
-     * on each list item) to the list item.
-     *
-     * @return An index for this list, as a map from the name of each list item (obtained by calling
-     *         {@code getName()} on each list item) to the list item.
-     */
     public Map<String, T> asMap() {
-        final Map<String, T> nameToInfoObject = new HashMap<>();
-        for (final T i : this) {
-            if (i != null) {
-                nameToInfoObject.put(i.getName(), i);
-            }
-        }
-        return nameToInfoObject;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this list contains an item with the given name.
-     *
-     * @param name
-     *            The name to search for.
-     * @return true if this list contains an item with the given name.
-     */
     public boolean containsName(final String name) {
-        for (final T i : this) {
-            if (i != null && i.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the list item with the given name, or null if not found.
-     *
-     * @param name
-     *            The name to search for.
-     * @return The list item with the given name, or null if not found.
-     */
     @SuppressWarnings("null")
     public T get(final String name) {
-        for (final T i : this) {
-            if (i != null && i.getName().equals(name)) {
-                return i;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

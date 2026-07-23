@@ -35,25 +35,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** An implementation of {@link ParameterizedType}, used to replace type variables with concrete types. */
+/**
+ * An implementation of {@link ParameterizedType}, used to replace type variables with concrete types.
+ */
 class ParameterizedTypeImpl implements ParameterizedType {
 
-    /** The actual type arguments. */
+    /**
+     * The actual type arguments.
+     */
     private final Type[] actualTypeArguments;
 
-    /** The raw type. */
+    /**
+     * The raw type.
+     */
     private final Class<?> rawType;
 
-    /** The owner type. */
+    /**
+     * The owner type.
+     */
     private final Type ownerType;
 
-    /** The type parameters of {@link Map} instances of unknown generic type. */
-    public static final Type MAP_OF_UNKNOWN_TYPE = new ParameterizedTypeImpl(Map.class,
-            new Type[] { Object.class, Object.class }, null);
+    /**
+     * The type parameters of {@link Map} instances of unknown generic type.
+     */
+    public static final Type MAP_OF_UNKNOWN_TYPE = new ParameterizedTypeImpl(Map.class, new Type[] { Object.class, Object.class }, null);
 
-    /** The type parameter of {@link List} instances of unknown generic type. */
-    public static final Type LIST_OF_UNKNOWN_TYPE = new ParameterizedTypeImpl(List.class,
-            new Type[] { Object.class }, null);
+    /**
+     * The type parameter of {@link List} instances of unknown generic type.
+     */
+    public static final Type LIST_OF_UNKNOWN_TYPE = new ParameterizedTypeImpl(List.class, new Type[] { Object.class }, null);
 
     /**
      * Constructor.
@@ -79,7 +89,7 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public Type[] getActualTypeArguments() {
-        return actualTypeArguments.clone();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -87,7 +97,7 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public Class<?> getRawType() {
-        return rawType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -95,7 +105,7 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public Type getOwnerType() {
-        return ownerType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -103,14 +113,7 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof ParameterizedType)) {
-            return false;
-        }
-        final ParameterizedType other = (ParameterizedType) obj;
-        return Objects.equals(ownerType, other.getOwnerType()) && Objects.equals(rawType, other.getRawType())
-                && Arrays.equals(actualTypeArguments, other.getActualTypeArguments());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -118,7 +121,7 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public int hashCode() {
-        return Arrays.hashCode(actualTypeArguments) ^ Objects.hashCode(ownerType) ^ Objects.hashCode(rawType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -126,37 +129,6 @@ class ParameterizedTypeImpl implements ParameterizedType {
      */
     @Override
     public String toString() {
-        final StringBuilder buf = new StringBuilder();
-        if (ownerType == null) {
-            buf.append(rawType.getName());
-        } else {
-            if (ownerType instanceof Class) {
-                buf.append(((Class<?>) ownerType).getName());
-            } else {
-                buf.append(ownerType);
-            }
-            buf.append('$');
-            if (ownerType instanceof ParameterizedTypeImpl) {
-                final String simpleName = rawType.getName()
-                        .replace(((ParameterizedTypeImpl) ownerType).rawType.getName() + "$", "");
-                buf.append(simpleName);
-            } else {
-                buf.append(rawType.getSimpleName());
-            }
-        }
-        if (actualTypeArguments != null && actualTypeArguments.length > 0) {
-            buf.append('<');
-            boolean first = true;
-            for (final Type t : actualTypeArguments) {
-                if (first) {
-                    first = false;
-                } else {
-                    buf.append(", ");
-                }
-                buf.append(t.toString());
-            }
-            buf.append('>');
-        }
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

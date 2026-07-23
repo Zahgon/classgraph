@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.classpath.ClassLoaderFinder;
 import nonapi.io.github.classgraph.classpath.ClassLoaderOrder;
 import nonapi.io.github.classgraph.classpath.ClasspathOrder;
@@ -52,38 +51,19 @@ import nonapi.io.github.classgraph.utils.LogNode;
  * https://github.com/jboss-modules/jboss-modules/blob/master/src/main/java/org/jboss/modules/ModuleClassLoader.java
  */
 class JBossClassLoaderHandler implements ClassLoaderHandler {
-    /** Class cannot be constructed. */
+
+    /**
+     * Class cannot be constructed.
+     */
     private JBossClassLoaderHandler() {
     }
 
-    /**
-     * Check whether this {@link ClassLoaderHandler} can handle a given {@link ClassLoader}.
-     *
-     * @param classLoaderClass
-     *            the {@link ClassLoader} class or one of its superclasses.
-     * @param log
-     *            the log
-     * @return true if this {@link ClassLoaderHandler} can handle the {@link ClassLoader}.
-     */
     public static boolean canHandle(final Class<?> classLoaderClass, final LogNode log) {
-        return ClassLoaderFinder.classIsOrExtendsOrImplements(classLoaderClass,
-                "org.jboss.modules.ModuleClassLoader");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Find the {@link ClassLoader} delegation order for a {@link ClassLoader}.
-     *
-     * @param classLoader
-     *            the {@link ClassLoader} to find the order for.
-     * @param classLoaderOrder
-     *            a {@link ClassLoaderOrder} object to update.
-     * @param log
-     *            the log
-     */
-    public static void findClassLoaderOrder(final ClassLoader classLoader, final ClassLoaderOrder classLoaderOrder,
-            final LogNode log) {
-        classLoaderOrder.delegateTo(classLoader.getParent(), /* isParent = */ true, log);
-        classLoaderOrder.add(classLoader, log);
+    public static void findClassLoaderOrder(final ClassLoader classLoader, final ClassLoaderOrder classLoaderOrder, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,21 +80,15 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
      * @param log
      *            the log
      */
-    private static void handleResourceLoader(final Object resourceLoader, final ClassLoader classLoader,
-            final ClasspathOrder classpathOrderOut, final ScanSpec scanSpec, final LogNode log) {
+    private static void handleResourceLoader(final Object resourceLoader, final ClassLoader classLoader, final ClasspathOrder classpathOrderOut, final ScanSpec scanSpec, final LogNode log) {
         if (resourceLoader == null) {
             return;
         }
         // PathResourceLoader has root field, which is a Path object
         final Object root = classpathOrderOut.reflectionUtils.getFieldVal(false, resourceLoader, "root");
-
-        classpathOrderOut.addClasspathEntry(loadJarPathFromClassicVFS(root, classpathOrderOut), classLoader,
-                scanSpec, log);
-        classpathOrderOut.addClasspathEntry(loadJarPathFromNewVFS(root, classpathOrderOut), classLoader, scanSpec,
-                log);
-        classpathOrderOut.addClasspathEntry(
-                classpathOrderOut.reflectionUtils.getFieldVal(false, resourceLoader, "fileOfJar"), classLoader,
-                scanSpec, log);
+        classpathOrderOut.addClasspathEntry(loadJarPathFromClassicVFS(root, classpathOrderOut), classLoader, scanSpec, log);
+        classpathOrderOut.addClasspathEntry(loadJarPathFromNewVFS(root, classpathOrderOut), classLoader, scanSpec, log);
+        classpathOrderOut.addClasspathEntry(classpathOrderOut.reflectionUtils.getFieldVal(false, resourceLoader, "fileOfJar"), classLoader, scanSpec, log);
     }
 
     /**
@@ -123,7 +97,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
      * <a href="https://issues.redhat.com/browse/WFLY-18544">WFLY-18544</a>
      * <a href="https://issues.redhat.com/browse/JBEAP-25879">JBEAP-25879</a>
      * <a href="https://issues.redhat.com/browse/JBEAP-25677">JBEAP-25677</a>
-     * 
+     *
      * @param root
      *            The root object to get the JAR path from.
      * @param classpathOrderOut
@@ -139,8 +113,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
             return null;
         }
         // try to find the mount of the root. Type is org.jboss.vfs.VFS.Mount
-        final Object mount = classpathOrderOut.reflectionUtils.invokeStaticMethod(false, jbossVFS, "getMount",
-                root.getClass(), root);
+        final Object mount = classpathOrderOut.reflectionUtils.invokeStaticMethod(false, jbossVFS, "getMount", root.getClass(), root);
         if (mount == null) {
             return null;
         }
@@ -150,8 +123,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
             return null;
         }
         // now access the mount source, which is the file that is used to create the mount.
-        final File mountSource = (File) classpathOrderOut.reflectionUtils.invokeMethod(false, fileSystem,
-                "getMountSource");
+        final File mountSource = (File) classpathOrderOut.reflectionUtils.invokeMethod(false, fileSystem, "getMountSource");
         if (mountSource == null) {
             return null;
         }
@@ -206,7 +178,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
      * <a href="https://issues.redhat.com/browse/WFLY-18544">WFLY-18544</a>
      * <a href="https://issues.redhat.com/browse/JBEAP-25879">JBEAP-25879</a>
      * <a href="https://issues.redhat.com/browse/JBEAP-25677">JBEAP-25677</a>
-     * 
+     *
      * @param root
      *            The root object to get the JAR path from.
      * @param classpathOrderOut
@@ -218,8 +190,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
             return null;
         }
         // type VirtualFile
-        final File physicalFile = (File) classpathOrderOut.reflectionUtils.invokeMethod(false, root,
-                "getPhysicalFile");
+        final File physicalFile = (File) classpathOrderOut.reflectionUtils.invokeMethod(false, root, "getPhysicalFile");
         if (physicalFile != null) {
             final String name = (String) classpathOrderOut.reflectionUtils.invokeMethod(false, root, "getName");
             if (name != null) {
@@ -259,21 +230,17 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
      * @param log
      *            the log
      */
-    private static void handleRealModule(final Object module, final Set<Object> visitedModules,
-            final ClassLoader classLoader, final ClasspathOrder classpathOrderOut, final ScanSpec scanSpec,
-            final LogNode log) {
+    private static void handleRealModule(final Object module, final Set<Object> visitedModules, final ClassLoader classLoader, final ClasspathOrder classpathOrderOut, final ScanSpec scanSpec, final LogNode log) {
         if (!visitedModules.add(module)) {
             // Avoid extracting paths from the same module more than once
             return;
         }
-        ClassLoader moduleLoader = (ClassLoader) classpathOrderOut.reflectionUtils.invokeMethod(false, module,
-                "getClassLoader");
+        ClassLoader moduleLoader = (ClassLoader) classpathOrderOut.reflectionUtils.invokeMethod(false, module, "getClassLoader");
         if (moduleLoader == null) {
             moduleLoader = classLoader;
         }
         // type VFSResourceLoader[]
-        final Object vfsResourceLoaders = classpathOrderOut.reflectionUtils.invokeMethod(false, moduleLoader,
-                "getResourceLoaders");
+        final Object vfsResourceLoaders = classpathOrderOut.reflectionUtils.invokeMethod(false, moduleLoader, "getResourceLoaders");
         if (vfsResourceLoaders != null) {
             for (int i = 0, n = Array.getLength(vfsResourceLoaders); i < n; i++) {
                 // type JarFileResourceLoader for jars, VFSResourceLoader for exploded jars, PathResourceLoader
@@ -289,50 +256,7 @@ class JBossClassLoaderHandler implements ClassLoaderHandler {
         }
     }
 
-    /**
-     * Find the classpath entries for the associated {@link ClassLoader}.
-     *
-     * @param classLoader
-     *            the {@link ClassLoader} to find the classpath entries order for.
-     * @param classpathOrder
-     *            a {@link ClasspathOrder} object to update.
-     * @param scanSpec
-     *            the {@link ScanSpec}.
-     * @param log
-     *            the log.
-     */
-    public static void findClasspathOrder(final ClassLoader classLoader, final ClasspathOrder classpathOrder,
-            final ScanSpec scanSpec, final LogNode log) {
-        final Object module = classpathOrder.reflectionUtils.invokeMethod(false, classLoader, "getModule");
-        final Object callerModuleLoader = classpathOrder.reflectionUtils.invokeMethod(false, module,
-                "getCallerModuleLoader");
-        final Set<Object> visitedModules = new HashSet<>();
-        @SuppressWarnings("unchecked")
-        final Map<Object, Object> moduleMap = (Map<Object, Object>) classpathOrder.reflectionUtils
-                .getFieldVal(false, callerModuleLoader, "moduleMap");
-        final Set<Entry<Object, Object>> moduleMapEntries = moduleMap != null ? moduleMap.entrySet()
-                : Collections.<Entry<Object, Object>> emptySet();
-        for (final Entry<Object, Object> ent : moduleMapEntries) {
-            // type FutureModule
-            final Object val = ent.getValue();
-            // type Module
-            final Object realModule = classpathOrder.reflectionUtils.invokeMethod(false, val, "getModule");
-            handleRealModule(realModule, visitedModules, classLoader, classpathOrder, scanSpec, log);
-        }
-        // type Map<String, List<LocalLoader>>
-        @SuppressWarnings("unchecked")
-        final Map<String, List<?>> pathsMap = (Map<String, List<?>>) classpathOrder.reflectionUtils
-                .invokeMethod(false, module, "getPaths");
-        for (final Entry<String, List<?>> ent : pathsMap.entrySet()) {
-            for (final Object /* ModuleClassLoader$1 */ localLoader : ent.getValue()) {
-                // type ModuleClassLoader (outer class)
-                final Object moduleClassLoader = classpathOrder.reflectionUtils.getFieldVal(false, localLoader,
-                        "this$0");
-                // type Module
-                final Object realModule = classpathOrder.reflectionUtils.getFieldVal(false, moduleClassLoader,
-                        "module");
-                handleRealModule(realModule, visitedModules, classLoader, classpathOrder, scanSpec, log);
-            }
-        }
+    public static void findClasspathOrder(final ClassLoader classLoader, final ClasspathOrder classpathOrder, final ScanSpec scanSpec, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

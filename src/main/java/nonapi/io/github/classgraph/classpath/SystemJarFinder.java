@@ -32,21 +32,29 @@ import java.io.File;
 import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.utils.FastPathResolver;
 import nonapi.io.github.classgraph.utils.FileUtils;
 import nonapi.io.github.classgraph.utils.JarUtils;
 import nonapi.io.github.classgraph.utils.VersionFinder;
 
-/** A class to find rt.jar and any JRE "lib/" or "ext/" jars. */
+/**
+ * A class to find rt.jar and any JRE "lib/" or "ext/" jars.
+ */
 public final class SystemJarFinder {
-    /** The paths of any "rt.jar" files found in the JRE. */
+
+    /**
+     * The paths of any "rt.jar" files found in the JRE.
+     */
     private static final Set<String> RT_JARS = new LinkedHashSet<>();
 
-    /** The path of the first "rt.jar" found. */
+    /**
+     * The path of the first "rt.jar" found.
+     */
     private static final String RT_JAR;
 
-    /** The paths of any "lib/" or "ext/" jars found in the JRE. */
+    /**
+     * The paths of any "lib/" or "ext/" jars found in the JRE.
+     */
     private static final Set<String> JRE_LIB_OR_EXT_JARS = new LinkedHashSet<>();
 
     /**
@@ -80,8 +88,7 @@ public final class SystemJarFinder {
                             final File canonicalFile = file.getCanonicalFile();
                             final String canonicalFilePath = canonicalFile.getPath();
                             if (!canonicalFilePath.equals(filePath)) {
-                                final String canonicalJarPathResolved = FastPathResolver
-                                        .resolve(FileUtils.currDirPath(), filePath);
+                                final String canonicalJarPathResolved = FastPathResolver.resolve(FileUtils.currDirPath(), filePath);
                                 JRE_LIB_OR_EXT_JARS.add(canonicalJarPathResolved);
                             }
                         } catch (IOException | SecurityException e) {
@@ -124,68 +131,56 @@ public final class SystemJarFinder {
         }
         final String javaExtDirs = VersionFinder.getProperty("java.ext.dirs");
         if (javaExtDirs != null && !javaExtDirs.isEmpty()) {
-            for (final String javaExtDir : JarUtils.smartPathSplit(javaExtDirs, /* scanSpec = */ null)) {
+            for (final String javaExtDir : JarUtils.smartPathSplit(javaExtDirs, /* scanSpec = */
+            null)) {
                 if (!javaExtDir.isEmpty()) {
                     addJREPath(new File(javaExtDir));
                 }
             }
         }
-
         // System extension paths -- see: https://docs.oracle.com/javase/tutorial/ext/basics/install.html
-        switch (VersionFinder.OS) {
-        case Linux:
-        case Unix:
-        case BSD:
-        case Unknown:
-            addJREPath(new File("/usr/java/packages"));
-            addJREPath(new File("/usr/java/packages/lib"));
-            addJREPath(new File("/usr/java/packages/lib/ext"));
-            break;
-        case MacOSX:
-            addJREPath(new File("/System/Library/Java"));
-            addJREPath(new File("/System/Library/Java/Libraries"));
-            addJREPath(new File("/System/Library/Java/Extensions"));
-            break;
-        case Windows:
-            final String systemRoot = File.separatorChar == '\\' ? System.getenv("SystemRoot") : null;
-            if (systemRoot != null) {
-                addJREPath(new File(systemRoot, "Sun\\Java"));
-                addJREPath(new File(systemRoot, "Sun\\Java\\lib"));
-                addJREPath(new File(systemRoot, "Sun\\Java\\lib\\ext"));
-                addJREPath(new File(systemRoot, "Oracle\\Java"));
-                addJREPath(new File(systemRoot, "Oracle\\Java\\lib"));
-                addJREPath(new File(systemRoot, "Oracle\\Java\\lib\\ext"));
-            }
-            break;
-        case Solaris:
-            // Solaris paths:
-            addJREPath(new File("/usr/jdk/packages"));
-            addJREPath(new File("/usr/jdk/packages/lib"));
-            addJREPath(new File("/usr/jdk/packages/lib/ext"));
-            break;
-        default:
-            break;
+        switch(VersionFinder.OS) {
+            case Linux:
+            case Unix:
+            case BSD:
+            case Unknown:
+                addJREPath(new File("/usr/java/packages"));
+                addJREPath(new File("/usr/java/packages/lib"));
+                addJREPath(new File("/usr/java/packages/lib/ext"));
+                break;
+            case MacOSX:
+                addJREPath(new File("/System/Library/Java"));
+                addJREPath(new File("/System/Library/Java/Libraries"));
+                addJREPath(new File("/System/Library/Java/Extensions"));
+                break;
+            case Windows:
+                final String systemRoot = File.separatorChar == '\\' ? System.getenv("SystemRoot") : null;
+                if (systemRoot != null) {
+                    addJREPath(new File(systemRoot, "Sun\\Java"));
+                    addJREPath(new File(systemRoot, "Sun\\Java\\lib"));
+                    addJREPath(new File(systemRoot, "Sun\\Java\\lib\\ext"));
+                    addJREPath(new File(systemRoot, "Oracle\\Java"));
+                    addJREPath(new File(systemRoot, "Oracle\\Java\\lib"));
+                    addJREPath(new File(systemRoot, "Oracle\\Java\\lib\\ext"));
+                }
+                break;
+            case Solaris:
+                // Solaris paths:
+                addJREPath(new File("/usr/jdk/packages"));
+                addJREPath(new File("/usr/jdk/packages/lib"));
+                addJREPath(new File("/usr/jdk/packages/lib/ext"));
+                break;
+            default:
+                break;
         }
-
         RT_JAR = RT_JARS.isEmpty() ? null : FastPathResolver.resolve(RT_JARS.iterator().next());
     }
 
-    /**
-     * Get the JRE "rt.jar" path.
-     *
-     * @return The path of rt.jar (in JDK 7 or 8), or null if it wasn't found (e.g. in JDK 9+).
-     */
     public static String getJreRtJarPath() {
-        // Only include the first rt.jar -- if there is a copy in both the JDK and JRE, no need to scan both
-        return RT_JAR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the JRE "lib/" and "ext/" jar paths.
-     *
-     * @return The paths for any jarfiles found in JRE/JDK "lib/" or "ext/" directories.
-     */
     public static Set<String> getJreLibOrExtJars() {
-        return JRE_LIB_OR_EXT_JARS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

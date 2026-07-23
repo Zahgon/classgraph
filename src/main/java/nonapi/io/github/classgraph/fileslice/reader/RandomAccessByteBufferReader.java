@@ -34,7 +34,6 @@ import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ReadOnlyBufferException;
-
 import nonapi.io.github.classgraph.utils.StringUtils;
 
 /**
@@ -42,13 +41,20 @@ import nonapi.io.github.classgraph.utils.StringUtils;
  * zipfile format.
  */
 public class RandomAccessByteBufferReader implements RandomAccessReader {
-    /** The byte buffer. */
+
+    /**
+     * The byte buffer.
+     */
     private final ByteBuffer byteBuffer;
 
-    /** The slice start pos. */
+    /**
+     * The slice start pos.
+     */
     private final int sliceStartPos;
 
-    /** The slice length. */
+    /**
+     * The slice length.
+     */
     private final int sliceLength;
 
     /**
@@ -61,8 +67,7 @@ public class RandomAccessByteBufferReader implements RandomAccessReader {
      * @param sliceLength
      *            the slice length
      */
-    public RandomAccessByteBufferReader(final ByteBuffer byteBuffer, final long sliceStartPos,
-            final long sliceLength) {
+    public RandomAccessByteBufferReader(final ByteBuffer byteBuffer, final long sliceStartPos, final long sliceLength) {
         this.byteBuffer = byteBuffer.duplicate();
         this.byteBuffer.order(ByteOrder.LITTLE_ENDIAN);
         this.sliceStartPos = (int) sliceStartPos;
@@ -72,109 +77,57 @@ public class RandomAccessByteBufferReader implements RandomAccessReader {
     }
 
     @Override
-    public int read(final long srcOffset, final byte[] dstArr, final int dstArrStart, final int numBytes)
-            throws IOException {
-        if (numBytes == 0) {
-            return 0;
-        }
-        if (srcOffset < 0L || numBytes < 0 || numBytes > sliceLength - srcOffset) {
-            throw new IOException("Read index out of bounds");
-        }
-        try {
-            final int numBytesToRead = Math.max(Math.min(numBytes, dstArr.length - dstArrStart), 0);
-            if (numBytesToRead == 0) {
-                return -1;
-            }
-            final int srcStart = (int) srcOffset;
-            ((Buffer) byteBuffer).position(sliceStartPos + srcStart);
-            byteBuffer.get(dstArr, dstArrStart, numBytesToRead);
-            ((Buffer) byteBuffer).position(sliceStartPos);
-            return numBytesToRead;
-        } catch (final IndexOutOfBoundsException e) {
-            throw new IOException("Read index out of bounds");
-        }
+    public int read(final long srcOffset, final byte[] dstArr, final int dstArrStart, final int numBytes) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public int read(final long srcOffset, final ByteBuffer dstBuf, final int dstBufStart, final int numBytes)
-            throws IOException {
-        if (numBytes == 0) {
-            return 0;
-        }
-        if (srcOffset < 0L || numBytes < 0 || numBytes > sliceLength - srcOffset) {
-            throw new IOException("Read index out of bounds");
-        }
-        try {
-            final int numBytesToRead = Math.max(Math.min(numBytes, dstBuf.capacity() - dstBufStart), 0);
-            if (numBytesToRead == 0) {
-                return -1;
-            }
-            final int srcStart = (int) (sliceStartPos + srcOffset);
-            ((Buffer) byteBuffer).position(srcStart);
-            ((Buffer) dstBuf).position(dstBufStart);
-            ((Buffer) dstBuf).limit(dstBufStart + numBytesToRead);
-            dstBuf.put(byteBuffer);
-            ((Buffer) byteBuffer).limit(sliceStartPos + sliceLength);
-            ((Buffer) byteBuffer).position(sliceStartPos);
-            return numBytesToRead;
-        } catch (BufferUnderflowException | IndexOutOfBoundsException | ReadOnlyBufferException e) {
-            throw new IOException("Read index out of bounds");
-        }
+    public int read(final long srcOffset, final ByteBuffer dstBuf, final int dstBufStart, final int numBytes) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte readByte(final long offset) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        return byteBuffer.get(idx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedByte(final long offset) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        return byteBuffer.get(idx) & 0xff;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readUnsignedShort(final long offset) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        return byteBuffer.getShort(idx) & 0xff;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public short readShort(final long offset) throws IOException {
-        return (short) readUnsignedShort(offset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int readInt(final long offset) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        return byteBuffer.getInt(idx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readUnsignedInt(final long offset) throws IOException {
-        return readInt(offset) & 0xffffffffL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long readLong(final long offset) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        return byteBuffer.getLong(idx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String readString(final long offset, final int numBytes, final boolean replaceSlashWithDot,
-            final boolean stripLSemicolon) throws IOException {
-        final int idx = (int) (sliceStartPos + offset);
-        final byte[] arr = new byte[numBytes];
-        if (read(offset, arr, 0, numBytes) < numBytes) {
-            throw new IOException("Premature EOF while reading string");
-        }
-        return StringUtils.readString(arr, idx, numBytes, replaceSlashWithDot, stripLSemicolon);
+    public String readString(final long offset, final int numBytes, final boolean replaceSlashWithDot, final boolean stripLSemicolon) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String readString(final long offset, final int numBytes) throws IOException {
-        return readString(offset, numBytes, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

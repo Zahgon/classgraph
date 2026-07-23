@@ -31,27 +31,29 @@ package io.github.classgraph;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** A list of {@link FieldInfo} objects. */
+/**
+ * A list of {@link FieldInfo} objects.
+ */
 public class FieldInfoList extends MappableInfoList<FieldInfo> {
-    /** serialVersionUID */
+
+    /**
+     * serialVersionUID
+     */
     private static final long serialVersionUID = 1L;
 
-    /** An unmodifiable empty {@link FieldInfoList}. */
+    /**
+     * An unmodifiable empty {@link FieldInfoList}.
+     */
     static final FieldInfoList EMPTY_LIST = new FieldInfoList();
+
     static {
         EMPTY_LIST.makeUnmodifiable();
     }
 
-    /**
-     * Return an unmodifiable empty {@link FieldInfoList}.
-     *
-     * @return the unmodifiable empty {@link FieldInfoList}.
-     */
     public static FieldInfoList emptyList() {
-        return EMPTY_LIST;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,32 +84,18 @@ public class FieldInfoList extends MappableInfoList<FieldInfo> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get {@link ClassInfo} objects for any classes referenced in the list.
-     *
-     * @param classNameToClassInfo
-     *            the map from class name to {@link ClassInfo}.
-     * @param refdClassInfo
-     *            the referenced class info
-     * @param log
-     *            the log
-     */
-    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo,
-            final Set<ClassInfo> refdClassInfo, final LogNode log) {
-        for (final FieldInfo fi : this) {
-            fi.findReferencedClassInfo(classNameToClassInfo, refdClassInfo, log);
-        }
+    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo, final Set<ClassInfo> refdClassInfo, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Filter an {@link FieldInfoList} using a predicate mapping an {@link FieldInfo} object to a boolean, producing
      * another {@link FieldInfoList} for all items in the list for which the predicate is true.
      */
     @FunctionalInterface
     public interface FieldInfoFilter {
+
         /**
          * Whether or not to allow an {@link FieldInfo} list item through the filter.
          *
@@ -119,21 +107,7 @@ public class FieldInfoList extends MappableInfoList<FieldInfo> {
         boolean accept(FieldInfo fieldInfo);
     }
 
-    /**
-     * Find the subset of the {@link FieldInfo} objects in this list for which the given filter predicate is true.
-     *
-     * @param filter
-     *            The {@link FieldInfoFilter} to apply.
-     * @return The subset of the {@link FieldInfo} objects in this list for which the given filter predicate is
-     *         true.
-     */
     public FieldInfoList filter(final FieldInfoFilter filter) {
-        final FieldInfoList fieldInfoFiltered = new FieldInfoList();
-        for (final FieldInfo resource : this) {
-            if (filter.accept(resource)) {
-                fieldInfoFiltered.add(resource);
-            }
-        }
-        return fieldInfoFiltered;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

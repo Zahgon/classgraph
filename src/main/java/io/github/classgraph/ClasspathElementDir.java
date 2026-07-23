@@ -48,7 +48,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import io.github.classgraph.Scanner.ClasspathEntryWorkUnit;
 import nonapi.io.github.classgraph.classloaderhandler.ClassLoaderHandlerRegistry;
 import nonapi.io.github.classgraph.concurrency.WorkQueue;
@@ -63,15 +62,24 @@ import nonapi.io.github.classgraph.utils.FileUtils;
 import nonapi.io.github.classgraph.utils.LogNode;
 import nonapi.io.github.classgraph.utils.VersionFinder;
 
-/** A directory classpath element, using the {@link Path} API. */
+/**
+ * A directory classpath element, using the {@link Path} API.
+ */
 class ClasspathElementDir extends ClasspathElement {
-    /** The directory at the root of the classpath element. */
+
+    /**
+     * The directory at the root of the classpath element.
+     */
     private final Path classpathEltPath;
 
-    /** Used to ensure that recursive scanning doesn't get into an infinite loop due to a link cycle. */
+    /**
+     * Used to ensure that recursive scanning doesn't get into an infinite loop due to a link cycle.
+     */
     private final Set<Path> scannedCanonicalPaths = new HashSet<>();
 
-    /** The nested jar handler. */
+    /**
+     * The nested jar handler.
+     */
     private final NestedJarHandler nestedJarHandler;
 
     /**
@@ -84,8 +92,7 @@ class ClasspathElementDir extends ClasspathElement {
      * @param scanSpec
      *            the scan spec
      */
-    ClasspathElementDir(final ClasspathEntryWorkUnit workUnit, final NestedJarHandler nestedJarHandler,
-            final ScanSpec scanSpec) {
+    ClasspathElementDir(final ClasspathEntryWorkUnit workUnit, final NestedJarHandler nestedJarHandler, final ScanSpec scanSpec) {
         super(workUnit, scanSpec);
         this.classpathEltPath = (Path) workUnit.classpathEntryObj;
         this.nestedJarHandler = nestedJarHandler;
@@ -97,65 +104,7 @@ class ClasspathElementDir extends ClasspathElement {
      */
     @Override
     void open(final WorkQueue<ClasspathEntryWorkUnit> workQueue, final LogNode log) {
-        if (!scanSpec.scanDirs) {
-            if (log != null) {
-                log(classpathElementIdx,
-                        "Skipping classpath element, since dir scanning is disabled: " + classpathEltPath, log);
-            }
-            skipClasspathElement = true;
-            return;
-        }
-        try {
-            // Auto-add nested lib dirs
-            int childClasspathEntryIdx = 0;
-            for (final String libDirPrefix : ClassLoaderHandlerRegistry.AUTOMATIC_LIB_DIR_PREFIXES) {
-                final Path libDirPath = classpathEltPath.resolve(libDirPrefix);
-                if (FileUtils.canReadAndIsDir(libDirPath)) {
-                    // Add all jarfiles within the lib dir as child classpath entries
-                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(libDirPath,
-                            new DirectoryStream.Filter<Path>() {
-                                @Override
-                                public boolean accept(Path filePath) {
-                                    return filePath.toString().toLowerCase().endsWith(".jar")
-                                            && Files.isRegularFile(filePath);
-                                }
-                            })) {
-                        for (final Path filePath : stream) {
-                            if (log != null) {
-                                log(classpathElementIdx, "Found lib jar: " + filePath, log);
-                            }
-                            workQueue.addWorkUnit(new ClasspathEntryWorkUnit(filePath, getClassLoader(),
-                                    /* parentClasspathElement = */ this,
-                                    /* orderWithinParentClasspathElement = */ childClasspathEntryIdx++,
-                                    /* packageRootPrefix = */ ""));
-                        }
-                    } catch (final IOException e) {
-                        // Ignore -- thrown by Files.newDirectoryStream
-                    }
-                }
-            }
-            // Only look for package roots if the package root is empty
-            if (packageRootPrefix.isEmpty()) {
-                for (final String packageRootPrefix : ClassLoaderHandlerRegistry.AUTOMATIC_PACKAGE_ROOT_PREFIXES) {
-                    final Path packageRoot = classpathEltPath.resolve(packageRootPrefix);
-                    if (FileUtils.canReadAndIsDir(packageRoot)) {
-                        if (log != null) {
-                            log(classpathElementIdx, "Found package root: " + packageRootPrefix, log);
-                        }
-                        workQueue.addWorkUnit(new ClasspathEntryWorkUnit(packageRoot, getClassLoader(),
-                                /* parentClasspathElement = */ this,
-                                /* orderWithinParentClasspathElement = */ childClasspathEntryIdx++,
-                                packageRootPrefix));
-                    }
-                }
-            }
-        } catch (final SecurityException e) {
-            if (log != null) {
-                log(classpathElementIdx,
-                        "Skipping classpath element, since dir cannot be accessed: " + classpathEltPath, log);
-            }
-            skipClasspathElement = true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -168,126 +117,70 @@ class ClasspathElementDir extends ClasspathElement {
     private Resource newResource(final Path resourcePath, final BasicFileAttributes attributes) {
         final int notYetLoadedLength = -2;
         return new Resource(this, attributes == null ? notYetLoadedLength : attributes.size()) {
-            /** The {@link PathSlice} opened on the file. */
+
+            /**
+             * The {@link PathSlice} opened on the file.
+             */
             private PathSlice pathSlice;
 
-            /** True if the resource is open. */
+            /**
+             * True if the resource is open.
+             */
             private final AtomicBoolean isOpen = new AtomicBoolean();
 
             @Override
             public long getLength() {
-                if (length == notYetLoadedLength) {
-                    try {
-                        length = Files.size(resourcePath);
-                    } catch (IOException | SecurityException e) {
-                        length = -1;
-                    }
-                }
-                return length;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String getPath() {
-                String path = FastPathResolver.resolve(classpathEltPath.relativize(resourcePath).toString());
-                while (path.startsWith("/")) {
-                    path = path.substring(1);
-                }
-                return path;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String getPathRelativeToClasspathElement() {
-                return packageRootPrefix.isEmpty() ? getPath() : packageRootPrefix + getPath();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public long getLastModified() {
-                try {
-                    return attributes == null ? resourcePath.toFile().lastModified()
-                            : attributes.lastModifiedTime().toMillis();
-                } catch (final UnsupportedOperationException e) {
-                    return 0L;
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @SuppressWarnings("null")
             @Override
             public Set<PosixFilePermission> getPosixFilePermissions() {
-                Set<PosixFilePermission> posixFilePermissions = null;
-                try {
-                    if (attributes instanceof PosixFileAttributes) {
-                        posixFilePermissions = ((PosixFileAttributes) attributes).permissions();
-                    } else {
-                        posixFilePermissions = Files.readAttributes(resourcePath, PosixFileAttributes.class)
-                                .permissions();
-                    }
-                } catch (UnsupportedOperationException | IOException | SecurityException e) {
-                    // POSIX attributes not supported
-                }
-                return posixFilePermissions;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             protected void checkCanOpen() {
-                if (skipClasspathElement) {
-                    // Shouldn't happen
-                    throw new IllegalStateException("Classpath element could not be opened");
-                }
-                if (isOpen.getAndSet(true)) {
-                    throw new IllegalStateException(
-                            "Resource is already open -- cannot open it again without first calling close()");
-                }
-                if (scanResult != null && scanResult.isClosed()) {
-                    throw new IllegalStateException("Cannot open a resource after the ScanResult is closed");
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public ByteBuffer read() throws IOException {
-                openAndCreateSlice();
-                byteBuffer = pathSlice.read();
-                return byteBuffer;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             ClassfileReader openClassfile() throws IOException {
-                // Classfile won't be compressed, so wrap it in a new PathSlice and then open it
-                openAndCreateSlice();
-                return new ClassfileReader(pathSlice, this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public InputStream open() throws IOException {
-                openAndCreateSlice();
-                inputStream = pathSlice.open(this);
-                return inputStream;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public byte[] load() throws IOException {
-                try {
-                    openAndCreateSlice();
-                    return pathSlice.load();
-                } finally {
-                    close();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void close() {
-                if (isOpen.getAndSet(false)) {
-                    if (byteBuffer != null) {
-                        // Any ByteBuffer ref should be a duplicate, so it doesn't need to be cleaned
-                        byteBuffer = null;
-                    }
-                    if (pathSlice != null) {
-                        pathSlice.close();
-                        nestedJarHandler.markSliceAsClosed(pathSlice);
-                        pathSlice = null;
-                    }
-
-                    // Close inputStream
-                    super.close();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             private void openAndCreateSlice() throws IOException {
@@ -298,18 +191,9 @@ class ClasspathElementDir extends ClasspathElement {
         };
     }
 
-    /**
-     * Get the {@link Resource} for a given relative path.
-     *
-     * @param relativePath
-     *            The relative path of the {@link Resource} to return.
-     * @return The {@link Resource} for the given relative path, or null if relativePath does not exist in this
-     *         classpath element.
-     */
     @Override
     Resource getResource(final String relativePath) {
-        final Path resourcePath = classpathEltPath.resolve(relativePath);
-        return FileUtils.canReadAndIsFile(resourcePath) ? newResource(resourcePath, null) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -338,7 +222,6 @@ class ClasspathElementDir extends ClasspathElement {
             }
             return;
         }
-
         String dirRelativePathStr = FastPathResolver.resolve(classpathEltPath.relativize(path).toString());
         while (dirRelativePathStr.startsWith("/")) {
             dirRelativePathStr = dirRelativePathStr.substring(1);
@@ -347,32 +230,25 @@ class ClasspathElementDir extends ClasspathElement {
             dirRelativePathStr += "/";
         }
         final boolean isDefaultPackage = dirRelativePathStr.equals("/");
-
         if (nestedClasspathRootPrefixes != null && nestedClasspathRootPrefixes.contains(dirRelativePathStr)) {
             if (log != null) {
-                log.log("Reached nested classpath root, stopping recursion to avoid duplicate scanning: "
-                        + dirRelativePathStr);
+                log.log("Reached nested classpath root, stopping recursion to avoid duplicate scanning: " + dirRelativePathStr);
             }
             return;
         }
-
         // Ignore versioned sections in exploded jars -- they are only supposed to be used in jars.
         // TODO: is it necessary to support multi-versioned exploded jars anyway? If so, all the paths in a
         // directory classpath entry will have to be pre-scanned and masked, as happens in ClasspathElementZip.
-        if (!scanSpec.enableMultiReleaseVersions
-                && dirRelativePathStr.startsWith(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX)) {
+        if (!scanSpec.enableMultiReleaseVersions && dirRelativePathStr.startsWith(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX)) {
             if (log != null) {
-                log.log("Found unexpected nested versioned entry in directory classpath element -- skipping: "
-                        + dirRelativePathStr);
+                log.log("Found unexpected nested versioned entry in directory classpath element -- skipping: " + dirRelativePathStr);
             }
             return;
         }
-
         // Accept/reject classpath elements based on dir resource paths
         if (!checkResourcePathAcceptReject(dirRelativePathStr, log)) {
             return;
         }
-
         final ScanSpecPathMatch parentMatchStatus = scanSpec.dirAcceptMatchStatus(dirRelativePathStr);
         if (parentMatchStatus == ScanSpecPathMatch.HAS_REJECTED_PATH_PREFIX) {
             // Reached a non-accepted or rejected path -- stop the recursive scan
@@ -385,14 +261,8 @@ class ClasspathElementDir extends ClasspathElement {
             // Reached a non-accepted and non-rejected path -- stop the recursive scan
             return;
         }
-
-        final LogNode subLog = log == null ? null
-                // Log dirs after files (addAcceptedResources() precedes log entry with "0:")
-                : log.log("1:" + canonicalPath,
-                        "Scanning Path: " + FastPathResolver.resolve(path.toString()) + (path.equals(canonicalPath)
-                                ? ""
-                                : " ; canonical path: " + FastPathResolver.resolve(canonicalPath.toString())));
-
+        final LogNode subLog = log == null ? null : // Log dirs after files (addAcceptedResources() precedes log entry with "0:")
+        log.log("1:" + canonicalPath, "Scanning Path: " + FastPathResolver.resolve(path.toString()) + (path.equals(canonicalPath) ? "" : " ; canonical path: " + FastPathResolver.resolve(canonicalPath.toString())));
         final List<Path> pathsInDir = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(path)) {
             for (final Path subPath : stream) {
@@ -406,10 +276,8 @@ class ClasspathElementDir extends ClasspathElement {
         }
         Collections.sort(pathsInDir);
         final FileUtils.FileAttributesGetter getFileAttributes = FileUtils.createCachedAttributesGetter();
-
         // Determine whether this is a modular jar running under JRE 9+
         final boolean isModularJar = VersionFinder.JAVA_MAJOR_VERSION >= 9 && getModuleName() != null;
-
         // Only scan files in directory if directory is not only an ancestor of an accepted path
         if (parentMatchStatus != ScanSpecPathMatch.ANCESTOR_OF_ACCEPTED_PATH) {
             // Do preorder traversal (files in dir, then subdirs), to reduce filesystem cache misses
@@ -424,25 +292,19 @@ class ClasspathElementDir extends ClasspathElement {
                     final String subPathRelativeStr = FastPathResolver.resolve(subPathRelative.toString());
                     // If this is a modular jar, ignore all classfiles other than "module-info.class" in the
                     // default package, since these are disallowed.
-                    if (isModularJar && isDefaultPackage && subPathRelativeStr.endsWith(".class")
-                            && !subPathRelativeStr.equals("module-info.class")) {
+                    if (isModularJar && isDefaultPackage && subPathRelativeStr.endsWith(".class") && !subPathRelativeStr.equals("module-info.class")) {
                         continue;
                     }
-
                     // Accept/reject classpath elements based on file resource paths
                     if (!checkResourcePathAcceptReject(subPathRelativeStr, subLog)) {
                         return;
                     }
-
                     // If relative path is accepted
-                    if (parentMatchStatus == ScanSpecPathMatch.HAS_ACCEPTED_PATH_PREFIX
-                            || parentMatchStatus == ScanSpecPathMatch.AT_ACCEPTED_PATH
-                            || (parentMatchStatus == ScanSpecPathMatch.AT_ACCEPTED_CLASS_PACKAGE
-                                    && scanSpec.classfileIsSpecificallyAccepted(subPathRelativeStr))) {
+                    if (parentMatchStatus == ScanSpecPathMatch.HAS_ACCEPTED_PATH_PREFIX || parentMatchStatus == ScanSpecPathMatch.AT_ACCEPTED_PATH || (parentMatchStatus == ScanSpecPathMatch.AT_ACCEPTED_CLASS_PACKAGE && scanSpec.classfileIsSpecificallyAccepted(subPathRelativeStr))) {
                         // Resource is accepted
                         final Resource resource = newResource(subPath, fileAttributes);
-                        addAcceptedResource(resource, parentMatchStatus, /* isClassfileOnly = */ false, subLog);
-
+                        addAcceptedResource(resource, parentMatchStatus, /* isClassfileOnly = */
+                        false, subLog);
                         // Save last modified time
                         try {
                             fileToLastModified.put(subPath.toFile(), fileAttributes.lastModifiedTime().toMillis());
@@ -466,7 +328,8 @@ class ClasspathElementDir extends ClasspathElement {
                     if (fileAttributes.isRegularFile()) {
                         pathsIterator.remove();
                         final Resource resource = newResource(subPath, fileAttributes);
-                        addAcceptedResource(resource, parentMatchStatus, /* isClassfileOnly = */ true, subLog);
+                        addAcceptedResource(resource, parentMatchStatus, /* isClassfileOnly = */
+                        true, subLog);
                         try {
                             fileToLastModified.put(subPath.toFile(), fileAttributes.lastModifiedTime().toMillis());
                         } catch (final UnsupportedOperationException e) {
@@ -489,11 +352,9 @@ class ClasspathElementDir extends ClasspathElement {
                 }
             }
         }
-
         if (subLog != null) {
             subLog.addElapsedTime();
         }
-
         // Save the last modified time of the directory
         try {
             final File file = path.toFile();
@@ -503,57 +364,19 @@ class ClasspathElementDir extends ClasspathElement {
         }
     }
 
-    /**
-     * Hierarchically scan directory structure for classfiles and matching files.
-     *
-     * @param log
-     *            the log
-     */
     @Override
     void scanPaths(final LogNode log) {
-        if (!checkResourcePathAcceptReject(classpathEltPath.toString(), log)) {
-            skipClasspathElement = true;
-        }
-        if (skipClasspathElement) {
-            return;
-        }
-        if (scanned.getAndSet(true)) {
-            // Should not happen
-            throw new IllegalArgumentException("Already scanned classpath element " + this);
-        }
-
-        final LogNode subLog = log == null ? null
-                : log(classpathElementIdx, "Scanning Path classpath element " + getURI(), log);
-
-        scanPathRecursively(classpathEltPath, subLog);
-
-        finishScanPaths(subLog);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the module name from module descriptor.
-     *
-     * @return the module name
-     */
     @Override
     public String getModuleName() {
-        return moduleNameFromModuleDescriptor == null || moduleNameFromModuleDescriptor.isEmpty() ? null
-                : moduleNameFromModuleDescriptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the directory {@link File}.
-     *
-     * @return The classpath element directory as a {@link File}, or null if this classpath element is not backed by
-     *         a directory (should not happen).
-     */
     @Override
     public File getFile() {
-        try {
-            return classpathEltPath.toFile();
-        } catch (final UnsupportedOperationException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -561,31 +384,17 @@ class ClasspathElementDir extends ClasspathElement {
      */
     @Override
     URI getURI() {
-        try {
-            return classpathEltPath.toUri();
-        } catch (IOError | SecurityException e) {
-            throw new IllegalArgumentException("Could not convert to URI: " + classpathEltPath);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     List<URI> getAllURIs() {
-        return Collections.singletonList(getURI());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the classpath element directory as a String.
-     *
-     * @return the string
-     */
     @Override
     public String toString() {
-        try {
-            // Path.toString() does not include the URI scheme for some reason
-            return classpathEltPath.toUri().toString();
-        } catch (IOError | SecurityException e) {
-            return classpathEltPath.toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -593,7 +402,7 @@ class ClasspathElementDir extends ClasspathElement {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(classpathEltPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -601,12 +410,6 @@ class ClasspathElementDir extends ClasspathElement {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof ClasspathElementDir)) {
-            return false;
-        }
-        final ClasspathElementDir other = (ClasspathElementDir) obj;
-        return Objects.equals(this.classpathEltPath, other.classpathEltPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

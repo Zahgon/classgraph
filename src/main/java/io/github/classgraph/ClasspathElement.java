@@ -38,7 +38,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import io.github.classgraph.Scanner.ClasspathEntryWorkUnit;
 import nonapi.io.github.classgraph.concurrency.WorkQueue;
 import nonapi.io.github.classgraph.scanspec.ScanSpec;
@@ -47,9 +46,14 @@ import nonapi.io.github.classgraph.utils.FileUtils;
 import nonapi.io.github.classgraph.utils.JarUtils;
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** A classpath element (a directory or jarfile on the classpath). */
+/**
+ * A classpath element (a directory or jarfile on the classpath).
+ */
 abstract class ClasspathElement implements Comparable<ClasspathElement> {
-    /** The index of the classpath element within the classpath or module path. */
+
+    /**
+     * The index of the classpath element within the classpath or module path.
+     */
     int classpathElementIdx;
 
     /**
@@ -67,7 +71,9 @@ abstract class ClasspathElement implements Comparable<ClasspathElement> {
      */
     boolean skipClasspathElement;
 
-    /** True if classpath element contains a specifically-accepted resource path. */
+    /**
+     * True if classpath element contains a specifically-accepted resource path.
+     */
     boolean containsSpecificallyAcceptedClasspathElementResourcePath;
 
     /**
@@ -96,16 +102,24 @@ abstract class ClasspathElement implements Comparable<ClasspathElement> {
      */
     protected List<Resource> acceptedClassfileResources = new ArrayList<>();
 
-    /** The map from File to last modified timestamp, if scanFiles is true. */
+    /**
+     * The map from File to last modified timestamp, if scanFiles is true.
+     */
     protected final Map<File, Long> fileToLastModified = new ConcurrentHashMap<>();
 
-    /** Flag to ensure classpath element is only scanned once. */
+    /**
+     * Flag to ensure classpath element is only scanned once.
+     */
     protected final AtomicBoolean scanned = new AtomicBoolean(false);
 
-    /** The classloader that this classpath element was obtained from. */
+    /**
+     * The classloader that this classpath element was obtained from.
+     */
     protected ClassLoader classLoader;
 
-    /** The package root within the jarfile or Path. */
+    /**
+     * The package root within the jarfile or Path.
+     */
     protected String packageRootPrefix;
 
     /**
@@ -114,14 +128,17 @@ abstract class ClasspathElement implements Comparable<ClasspathElement> {
      */
     String moduleNameFromModuleDescriptor;
 
-    /** The scan spec. */
+    /**
+     * The scan spec.
+     */
     final ScanSpec scanSpec;
 
-    /** The ScanResult that the classpath element came from. */
+    /**
+     * The ScanResult that the classpath element came from.
+     */
     protected ScanResult scanResult;
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * A classpath element.
      *
@@ -138,247 +155,55 @@ abstract class ClasspathElement implements Comparable<ClasspathElement> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Used to set the ScanResult after the scan is complete. */
     void setScanResult(final ScanResult scanResult) {
-        this.scanResult = scanResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Sort in increasing order of classpathElementIdxWithinParent. */
     @Override
     public int compareTo(final ClasspathElement other) {
-        return this.classpathElementIdxWithinParent - other.classpathElementIdxWithinParent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the ClassLoader the classpath element was obtained from.
-     *
-     * @return the classloader
-     */
     ClassLoader getClassLoader() {
-        return classLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of classfile matches.
-     *
-     * @return the num classfile matches
-     */
     int getNumClassfileMatches() {
-        return acceptedClassfileResources == null ? 0 : acceptedClassfileResources.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Check relativePath against classpathElementResourcePathAcceptReject.
-     *
-     * @param relativePath
-     *            the relative path
-     * @param log
-     *            the log
-     * @return true if path should be scanned
-     */
     protected boolean checkResourcePathAcceptReject(final String relativePath, final LogNode log) {
-        // Accept/reject classpath elements based on file resource paths
-        if (!scanSpec.classpathElementResourcePathAcceptReject.acceptAndRejectAreEmpty()) {
-            if (scanSpec.classpathElementResourcePathAcceptReject.isRejected(relativePath)) {
-                if (log != null) {
-                    log.log("Reached rejected classpath element resource path, stopping scanning: " + relativePath);
-                }
-                return false;
-            }
-            if (scanSpec.classpathElementResourcePathAcceptReject.isSpecificallyAccepted(relativePath)) {
-                if (log != null) {
-                    log.log("Reached specifically accepted classpath element resource path: " + relativePath);
-                }
-                containsSpecificallyAcceptedClasspathElementResourcePath = true;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Apply relative path masking within this classpath resource -- remove relative paths that were found in an
-     * earlier classpath element.
-     *
-     * @param classpathIdx
-     *            the classpath index
-     * @param classpathRelativePathsFound
-     *            the classpath relative paths found
-     * @param log
-     *            the log
-     */
     void maskClassfiles(final int classpathIdx, final Set<String> classpathRelativePathsFound, final LogNode log) {
-        // Find relative paths that occur more than once in the classpath / module path.
-        // Usually duplicate relative paths occur only between classpath / module path elements, not within,
-        // but actually there is no restriction for paths within a zipfile to be unique, and in fact
-        // zipfiles in the wild do contain the same classfiles multiple times with the same exact path,
-        // e.g.: xmlbeans-2.6.0.jar!org/apache/xmlbeans/xml/stream/Location.class
-        final List<Resource> acceptedClassfileResourcesFiltered = new ArrayList<>(
-                acceptedClassfileResources.size());
-        boolean foundMasked = false;
-        for (final Resource res : acceptedClassfileResources) {
-            final String pathRelativeToPackageRoot = res.getPath();
-            // Don't mask module-info.class or package-info.class, these are read for every module/package,
-            // and they don't result in a ClassInfo object, so there will be no duplicate ClassInfo objects
-            // created, even if they are encountered multiple times. Instead, any annotations on modules or
-            // packages are merged into the appropriate ModuleInfo / PackageInfo object.
-            if (!pathRelativeToPackageRoot.equals("module-info.class")
-                    && !pathRelativeToPackageRoot.equals("package-info.class")
-                    && !pathRelativeToPackageRoot.endsWith("/package-info.class")
-                    // Check if pathRelativeToPackageRoot has been seen before
-                    && !classpathRelativePathsFound.add(pathRelativeToPackageRoot)) {
-                // This relative path has been encountered more than once;
-                // mask the second and subsequent occurrences of the path
-                foundMasked = true;
-                if (log != null) {
-                    log.log(String.format("%06d-1", classpathIdx), "Ignoring duplicate (masked) class "
-                            + JarUtils.classfilePathToClassName(pathRelativeToPackageRoot) + " found at " + res);
-                }
-            } else {
-                acceptedClassfileResourcesFiltered.add(res);
-            }
-        }
-        if (foundMasked) {
-            // Remove masked (duplicated) paths. N.B. this replaces the concurrent collection with a non-concurrent
-            // collection, but this is the last time the collection is changed during a scan, and this method is
-            // run from a single thread.
-            acceptedClassfileResources = acceptedClassfileResourcesFiltered;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Add a resource discovered during the scan.
-     *
-     * @param resource
-     *            the resource
-     * @param parentMatchStatus
-     *            the parent match status
-     * @param isClassfileOnly
-     *            if true, only add the resource to the list of classfile resources, not to the list of
-     *            non-classfile resources
-     * @param log
-     *            the log
-     */
-    protected void addAcceptedResource(final Resource resource, final ScanSpecPathMatch parentMatchStatus,
-            final boolean isClassfileOnly, final LogNode log) {
-        final String path = resource.getPath();
-        final boolean isClassFile = FileUtils.isClassfile(path);
-        boolean isAccepted = false;
-        if (isClassFile) {
-            // Check classfile scanning is enabled, and classfile is not specifically rejected
-            if (scanSpec.enableClassInfo && !scanSpec.classfilePathAcceptReject.isRejected(path)) {
-                // ClassInfo is enabled, and found an accepted classfile
-                acceptedClassfileResources.add(resource);
-                isAccepted = true;
-            }
-        } else {
-            // Resources are always accepted if found in accepted directories
-            isAccepted = true;
-        }
-
-        if (!isClassfileOnly) {
-            // Add resource to list of accepted resources, whether for a classfile or non-classfile resource
-            acceptedResources.add(resource);
-        }
-
-        // Write to log if enabled, and as long as classfile scanning is not disabled, and this is not
-        // a rejected classfile
-        if (log != null && isAccepted) {
-            final String type = isClassFile ? "classfile" : "resource";
-            String logStr;
-            switch (parentMatchStatus) {
-            case HAS_ACCEPTED_PATH_PREFIX:
-                logStr = "Found " + type + " within subpackage of accepted package: ";
-                break;
-            case AT_ACCEPTED_PATH:
-                logStr = "Found " + type + " within accepted package: ";
-                break;
-            case AT_ACCEPTED_CLASS_PACKAGE:
-                logStr = "Found specifically-accepted " + type + ": ";
-                break;
-            default:
-                logStr = "Found accepted " + type + ": ";
-                break;
-            }
-            // Precede log entry sort key with "0:file:" so that file entries come before dir entries for
-            // ClasspathElementDir classpath elements
-            resource.scanLog = log.log("0:" + path,
-                    logStr + path + (path.equals(resource.getPathRelativeToClasspathElement()) ? ""
-                            : " ; full path: " + resource.getPathRelativeToClasspathElement()));
-        }
+    protected void addAcceptedResource(final Resource resource, final ScanSpecPathMatch parentMatchStatus, final boolean isClassfileOnly, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Called by scanPaths() after scan completion.
-     *
-     * @param log
-     *            the log
-     */
     protected void finishScanPaths(final LogNode log) {
-        if (log != null) {
-            if (acceptedResources.isEmpty() && acceptedClassfileResources.isEmpty()) {
-                log.log(scanSpec.enableClassInfo ? "No accepted classfiles or resources found"
-                        : "Classfile scanning is disabled, and no accepted resources found");
-            } else if (acceptedResources.isEmpty()) {
-                log.log("No accepted resources found");
-            } else if (acceptedClassfileResources.isEmpty()) {
-                log.log(scanSpec.enableClassInfo ? "No accepted classfiles found"
-                        : "Classfile scanning is disabled");
-            }
-        }
-        if (log != null) {
-            log.addElapsedTime();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Write entries to log in classpath / module path order.
-     *
-     * @param classpathElementIdx
-     *            the classpath element idx
-     * @param msg
-     *            the log message
-     * @param log
-     *            the log
-     * @return the new {@link LogNode}
-     */
     protected LogNode log(final int classpathElementIdx, final String msg, final LogNode log) {
-        return log.log(String.format("%07d", classpathElementIdx), msg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write entries to log in classpath / module path order.
-     *
-     * @param classpathElementIdx
-     *            the classpath element idx
-     * @param msg
-     *            the log message
-     * @param t
-     *            The exception that was thrown
-     * @param log
-     *            the log
-     * @return the new {@link LogNode}
-     */
     protected LogNode log(final int classpathElementIdx, final String msg, final Throwable t, final LogNode log) {
-        return log.log(String.format("%07d", classpathElementIdx), msg, t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Determine if this classpath element is valid. If it is not valid, sets skipClasspathElement. For
      * {@link ClasspathElementZip}, may also open or extract inner jars, and also causes jarfile manifests to be
@@ -392,8 +217,7 @@ abstract class ClasspathElement implements Comparable<ClasspathElement> {
      * @throws InterruptedException
      *             if the thread was interrupted while trying to open the classpath element.
      */
-    abstract void open(final WorkQueue<ClasspathEntryWorkUnit> workQueue, final LogNode log)
-            throws InterruptedException;
+    abstract void open(final WorkQueue<ClasspathEntryWorkUnit> workQueue, final LogNode log) throws InterruptedException;
 
     /**
      * Scan paths in the classpath element for accept/reject criteria, creating Resource objects for accepted and

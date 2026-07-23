@@ -35,7 +35,6 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CountDownLatch;
-
 import nonapi.io.github.classgraph.utils.LogNode;
 
 /**
@@ -51,14 +50,21 @@ import nonapi.io.github.classgraph.utils.LogNode;
  *            the element type
  */
 public abstract class SingletonMap<K, V, E extends Exception> {
-    /** The map. */
+
+    /**
+     * The map.
+     */
     private final ConcurrentMap<K, SingletonHolder<V>> map = new ConcurrentHashMap<>();
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Thrown when {@link SingletonMap#newInstance(Object, LogNode)} returns null. */
+    /**
+     * Thrown when {@link SingletonMap#newInstance(Object, LogNode)} returns null.
+     */
     public static class NullSingletonException extends Exception {
-        /** serialVersionUID. */
+
+        /**
+         * serialVersionUID.
+         */
         static final long serialVersionUID = 1L;
 
         /**
@@ -74,9 +80,14 @@ public abstract class SingletonMap<K, V, E extends Exception> {
         }
     }
 
-    /** Thrown when {@link SingletonMap#newInstance(Object, LogNode)} throws an exception. */
+    /**
+     * Thrown when {@link SingletonMap#newInstance(Object, LogNode)} throws an exception.
+     */
     public static class NewInstanceException extends Exception {
-        /** serialVersionUID. */
+
+        /**
+         * serialVersionUID.
+         */
         static final long serialVersionUID = 1L;
 
         /**
@@ -95,7 +106,6 @@ public abstract class SingletonMap<K, V, E extends Exception> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Wrapper to allow an object instance to be put into a ConcurrentHashMap using putIfAbsent() without requiring
      * the instance to be initialized first, so that putIfAbsent can be performed without wrapping it with a
@@ -106,50 +116,30 @@ public abstract class SingletonMap<K, V, E extends Exception> {
      *            the singleton type
      */
     private static class SingletonHolder<V> {
-        /** The singleton. */
+
+        /**
+         * The singleton.
+         */
         @SuppressWarnings("null")
         private volatile V singleton;
 
-        /** Whether or not the singleton has been initialized (the count will have reached 0 if so). */
+        /**
+         * Whether or not the singleton has been initialized (the count will have reached 0 if so).
+         */
         private final CountDownLatch initialized = new CountDownLatch(1);
 
-        /**
-         * Set the singleton value, and decreases the countdown latch to 0.
-         *
-         * @param singleton
-         *            the singleton
-         * @throws IllegalArgumentException
-         *             if this method is called more than once (indicating an internal inconsistency).
-         */
         void set(final V singleton) throws IllegalArgumentException {
-            if (initialized.getCount() < 1) {
-                // Should not happen
-                throw new IllegalArgumentException("Singleton already initialized");
-            }
-            this.singleton = singleton;
-            initialized.countDown();
-            if (initialized.getCount() != 0) {
-                // Should not happen
-                throw new IllegalArgumentException("Singleton initialized more than once");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Get the singleton value.
-         *
-         * @return the singleton value.
-         * @throws InterruptedException
-         *             if the thread was interrupted while waiting for the value to be set.
-         */
         V get() throws InterruptedException {
-            initialized.await();
-            return singleton;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     /**
      * Construct a new singleton instance.
-     * 
+     *
      * @param key
      *            The key for the singleton.
      * @param log
@@ -165,187 +155,47 @@ public abstract class SingletonMap<K, V, E extends Exception> {
 
     /**
      * Create a new instance.
-     * 
+     *
      * @param <V>
      *            The instance type.
      */
     @FunctionalInterface
     public interface NewInstanceFactory<V, E extends Exception> {
+
         /**
          * Create a new instance.
-         * 
+         *
          * @return The new instance.
          */
         public V newInstance() throws E, InterruptedException;
     }
 
-    /**
-     * Check if the given key is in the map, and if so, return the value of {@link #newInstance(Object, LogNode)}
-     * for that key, or block on the result of {@link #newInstance(Object, LogNode)} if another thread is currently
-     * creating the new instance.
-     * 
-     * If the given key is not currently in the map, store a placeholder in the map for this key, then run
-     * {@link #newInstance(Object, LogNode)} for the key, store the result in the placeholder (which unblocks any
-     * other threads waiting for the value), and then return the new instance.
-     *
-     * @param key
-     *            The key for the singleton.
-     * @param newInstanceFactory
-     *            if non-null, a factory for creating new instances, otherwise if null, then
-     *            {@link #newInstance(Object, LogNode)} is called instead (this allows new instance creation to be
-     *            overridden on a per-instance basis).
-     * @param log
-     *            The log.
-     * @return The non-null singleton instance, if {@link #newInstance(Object, LogNode)} returned a non-null
-     *         instance on this call or a previous call, otherwise throws {@link NullPointerException} if this call
-     *         or a previous call to {@link #newInstance(Object, LogNode)} returned null.
-     * @throws E
-     *             If {@link #newInstance(Object, LogNode)} threw an exception.
-     * @throws InterruptedException
-     *             if the thread was interrupted while waiting for the singleton to be instantiated by another
-     *             thread.
-     * @throws NullSingletonException
-     *             if {@link #newInstance(Object, LogNode)} returned null.
-     * @throws NewInstanceException
-     *             if {@link #newInstance(Object, LogNode)} threw an exception.
-     */
-    public V get(final K key, final LogNode log, final NewInstanceFactory<V, E> newInstanceFactory)
-            throws E, InterruptedException, NullSingletonException, NewInstanceException {
-        final SingletonHolder<V> singletonHolder = map.get(key);
-        @SuppressWarnings("null")
-        V instance = null;
-        if (singletonHolder != null) {
-            // There is already a SingletonHolder in the map for this key -- get the value
-            instance = singletonHolder.get();
-        } else {
-            // There is no SingletonHolder in the map for this key, need to create one
-            // (need to handle race condition, hence the putIfAbsent call)
-            final SingletonHolder<V> newSingletonHolder = new SingletonHolder<>();
-            final SingletonHolder<V> oldSingletonHolder = map.putIfAbsent(key, newSingletonHolder);
-            if (oldSingletonHolder != null) {
-                // There was already a singleton in the map for this key, due to a race condition --
-                // return the existing singleton
-                instance = oldSingletonHolder.get();
-            } else {
-                try {
-                    // Create a new instance
-                    if (newInstanceFactory != null) {
-                        // Call NewInstanceFactory
-                        instance = newInstanceFactory.newInstance();
-                    } else {
-                        // Call overridden newInstance method
-                        instance = newInstance(key, log);
-                    }
-
-                } catch (final Throwable t) {
-                    // Initialize newSingletonHolder with the new instance.
-                    // Always need to call .set() even if an exception is thrown by newInstance()
-                    // or newInstance() returns null, since .set() calls initialized.countDown().
-                    // Otherwise threads that call .get() may end up waiting forever.
-                    newSingletonHolder.set(instance);
-                    throw new NewInstanceException(key, t);
-                }
-                newSingletonHolder.set(instance);
-            }
-        }
-        if (instance == null) {
-            throw new NullSingletonException(key);
-        } else {
-            return instance;
-        }
+    public V get(final K key, final LogNode log, final NewInstanceFactory<V, E> newInstanceFactory) throws E, InterruptedException, NullSingletonException, NewInstanceException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the given key is in the map, and if so, return the value of {@link #newInstance(Object, LogNode)}
-     * for that key, or block on the result of {@link #newInstance(Object, LogNode)} if another thread is currently
-     * creating the new instance.
-     * 
-     * If the given key is not currently in the map, store a placeholder in the map for this key, then run
-     * {@link #newInstance(Object, LogNode)} for the key, store the result in the placeholder (which unblocks any
-     * other threads waiting for the value), and then return the new instance.
-     *
-     * @param key
-     *            The key for the singleton.
-     * @param log
-     *            The log.
-     * @return The non-null singleton instance, if {@link #newInstance(Object, LogNode)} returned a non-null
-     *         instance on this call or a previous call, otherwise throws {@link NullPointerException} if this call
-     *         or a previous call to {@link #newInstance(Object, LogNode)} returned null.
-     * @throws E
-     *             If {@link #newInstance(Object, LogNode)} threw an exception.
-     * @throws InterruptedException
-     *             if the thread was interrupted while waiting for the singleton to be instantiated by another
-     *             thread.
-     * @throws NullSingletonException
-     *             if {@link #newInstance(Object, LogNode)} returned null.
-     * @throws NewInstanceException
-     *             if {@link #newInstance(Object, LogNode)} threw an exception.
-     */
-    public V get(final K key, final LogNode log)
-            throws E, InterruptedException, NullSingletonException, NewInstanceException {
-        return get(key, log, null);
+    public V get(final K key, final LogNode log) throws E, InterruptedException, NullSingletonException, NewInstanceException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get all valid singleton values in the map.
-     * 
-     * @return the singleton values in the map, skipping over any value for which newInstance() threw an exception
-     *         or returned null.
-     * @throws InterruptedException
-     *             If getting the values was interrupted.
-     */
     public List<V> values() throws InterruptedException {
-        final List<V> entries = new ArrayList<>(map.size());
-        for (final Entry<K, SingletonHolder<V>> ent : map.entrySet()) {
-            final V entryValue = ent.getValue().get();
-            if (entryValue != null) {
-                entries.add(entryValue);
-            }
-        }
-        return entries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the map is empty.
-     *
-     * @return true, if the map is empty
-     */
     public boolean isEmpty() {
-        return map.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the map entries.
-     *
-     * @return the map entries.
-     * @throws InterruptedException
-     *             if interrupted.
-     */
     public List<Entry<K, V>> entries() throws InterruptedException {
-        final List<Entry<K, V>> entries = new ArrayList<>(map.size());
-        for (final Entry<K, SingletonHolder<V>> ent : map.entrySet()) {
-            entries.add(new SimpleEntry<>(ent.getKey(), ent.getValue().get()));
-        }
-        return entries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the singleton for a given key.
-     *
-     * @param key
-     *            the key
-     * @return the old singleton from the map, if one was present, otherwise null.
-     * @throws InterruptedException
-     *             if interrupted.
-     */
     @SuppressWarnings("null")
     public V remove(final K key) throws InterruptedException {
-        final SingletonHolder<V> val = map.remove(key);
-        return val == null ? null : val.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Clear the map. */
     public void clear() {
-        map.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

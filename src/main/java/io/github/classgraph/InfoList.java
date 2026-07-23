@@ -40,7 +40,10 @@ import java.util.List;
  *            the element type
  */
 public class InfoList<T extends HasName> extends PotentiallyUnmodifiableList<T> {
-    /** serialVersionUID. */
+
+    /**
+     * serialVersionUID.
+     */
     static final long serialVersionUID = 1L;
 
     /**
@@ -73,77 +76,25 @@ public class InfoList<T extends HasName> extends PotentiallyUnmodifiableList<T> 
     // Keep Scrutinizer happy
     @Override
     public boolean equals(final Object o) {
-        return super.equals(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Keep Scrutinizer happy
     @Override
     public int hashCode() {
-        return super.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the names of all items in this list, by calling {@code getName()} on each item in the list.
-     *
-     * @return The names of all items in this list, by calling {@code getName()} on each item in the list.
-     */
     public List<String> getNames() {
-        if (this.isEmpty()) {
-            return Collections.emptyList();
-        } else {
-            final List<String> names = new ArrayList<>(this.size());
-            for (final T i : this) {
-                if (i != null) {
-                    names.add(i.getName());
-                }
-            }
-            return names;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the String representations of all items in this list, by calling {@code toString()} on each item in the
-     * list.
-     *
-     * @return The String representations of all items in this list, by calling {@code toString()} on each item in
-     *         the list.
-     */
     public List<String> getAsStrings() {
-        if (this.isEmpty()) {
-            return Collections.emptyList();
-        } else {
-            final List<String> toStringVals = new ArrayList<>(this.size());
-            for (final T i : this) {
-                toStringVals.add(i == null ? "null" : i.toString());
-            }
-            return toStringVals;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the String representations of all items in this list, using only <a href=
-     * "https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()">simple
-     * names</a> of any named classes, by calling {@code ScanResultObject#toStringWithSimpleNames()} if the object
-     * is a subclass of {@code ScanResultObject} (e.g. {@link ClassInfo}, {@link MethodInfo} or {@link FieldInfo}
-     * object), otherwise calling {@code toString()}, for each item in the list.
-     *
-     * @return The String representations of all items in this list, using only the <a href=
-     *         "https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()">
-     *         simple names</a> of any named classes.
-     */
     public List<String> getAsStringsWithSimpleNames() {
-        if (this.isEmpty()) {
-            return Collections.emptyList();
-        } else {
-            final List<String> toStringVals = new ArrayList<>(this.size());
-            for (final T i : this) {
-                toStringVals.add(i == null ? "null"
-                        : i instanceof ScanResultObject ? ((ScanResultObject) i).toStringWithSimpleNames()
-                                : i.toString());
-            }
-            return toStringVals;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

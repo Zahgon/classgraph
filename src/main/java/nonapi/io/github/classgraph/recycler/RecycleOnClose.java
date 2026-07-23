@@ -39,10 +39,15 @@ package nonapi.io.github.classgraph.recycler;
  *            the exception type that may be thrown when a recyclable item is acquired.
  */
 public class RecycleOnClose<T, E extends Exception> implements AutoCloseable {
-    /** The recycler. */
+
+    /**
+     * The recycler.
+     */
     private final Recycler<T, E> recycler;
 
-    /** The instance. */
+    /**
+     * The instance.
+     */
     private final T instance;
 
     /**
@@ -60,18 +65,12 @@ public class RecycleOnClose<T, E extends Exception> implements AutoCloseable {
         this.instance = instance;
     }
 
-    /**
-     * Get the object instance.
-     *
-     * @return The object instance.
-     */
     public T get() {
-        return instance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Recycle an instance. Calls {@link Resettable#reset()} if the instance implements {@link Resettable}. */
     @Override
     public void close() {
-        recycler.recycle(instance);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

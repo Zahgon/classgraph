@@ -39,43 +39,58 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
-
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
 import javax.xml.xpath.XPathFactoryConfigurationException;
-
 import org.w3c.dom.Document;
-
 import io.github.classgraph.ClassGraph;
 
-/** Finds the version number of ClassGraph, and the version of the JDK. */
+/**
+ * Finds the version number of ClassGraph, and the version of the JDK.
+ */
 public final class VersionFinder {
 
-    /** The Maven package for ClassGraph. */
+    /**
+     * The Maven package for ClassGraph.
+     */
     private static final String MAVEN_PACKAGE = "io.github.classgraph";
 
-    /** The Maven artifact for ClassGraph. */
+    /**
+     * The Maven artifact for ClassGraph.
+     */
     private static final String MAVEN_ARTIFACT = "classgraph";
 
-    /** The operating system type. */
+    /**
+     * The operating system type.
+     */
     public static final OperatingSystem OS;
 
-    /** Java version string. */
+    /**
+     * Java version string.
+     */
     public static final String JAVA_VERSION = getProperty("java.version");
 
-    /** Java major version -- 7 for "1.7", 8 for "1.8.0_244", 9 for "9", 11 for "11-ea", etc. */
+    /**
+     * Java major version -- 7 for "1.7", 8 for "1.8.0_244", 9 for "9", 11 for "11-ea", etc.
+     */
     public static final int JAVA_MAJOR_VERSION;
 
-    /** Java minor version -- 0 for "11.0.4" */
+    /**
+     * Java minor version -- 0 for "11.0.4"
+     */
     public static final int JAVA_MINOR_VERSION;
 
-    /** Java minor version -- 4 for "11.0.4" */
+    /**
+     * Java minor version -- 4 for "11.0.4"
+     */
     public static final int JAVA_SUB_VERSION;
 
-    /** Java is EA release -- true for "11-ea", etc. */
+    /**
+     * Java is EA release -- true for "11-ea", etc.
+     */
     public static final boolean JAVA_IS_EA_VERSION;
 
     static {
@@ -112,27 +127,38 @@ public final class VersionFinder {
         JAVA_IS_EA_VERSION = JAVA_VERSION != null && JAVA_VERSION.endsWith("-ea");
     }
 
-    /** The operating system type. */
+    /**
+     * The operating system type.
+     */
     public enum OperatingSystem {
-        /** Windows. */
+
+        /**
+         * Windows.
+         */
         Windows,
-
-        /** Mac OS X. */
+        /**
+         * Mac OS X.
+         */
         MacOSX,
-
-        /** Linux. */
+        /**
+         * Linux.
+         */
         Linux,
-
-        /** Solaris. */
+        /**
+         * Solaris.
+         */
         Solaris,
-
-        /** BSD. */
+        /**
+         * BSD.
+         */
         BSD,
-
-        /** Unix or AIX. */
+        /**
+         * Unix or AIX.
+         */
         Unix,
-
-        /** Unknown. */
+        /**
+         * Unknown.
+         */
         Unknown
     }
 
@@ -160,7 +186,6 @@ public final class VersionFinder {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Constructor.
      */
@@ -169,127 +194,26 @@ public final class VersionFinder {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get a system property (returning null if a SecurityException was thrown).
-     *
-     * @param propName
-     *            the property name
-     * @return the property value
-     */
     public static String getProperty(final String propName) {
-        try {
-            return System.getProperty(propName);
-        } catch (final SecurityException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a system property (returning null if a SecurityException was thrown).
-     *
-     * @param propName
-     *            the property name
-     * @param defaultVal
-     *            the default value for the property
-     * @return the property value, or the default if the property is not defined.
-     */
     public static String getProperty(final String propName, final String defaultVal) {
-        try {
-            return System.getProperty(propName, defaultVal);
-        } catch (final SecurityException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the version number of ClassGraph.
-     *
-     * @return the version number of ClassGraph.
-     */
     public static synchronized String getVersion() {
-        // Try to get version number from pom.xml (available when running in Eclipse)
-        final Class<?> cls = ClassGraph.class;
-        try {
-            final String className = cls.getName();
-            final URL classpathResource = cls.getResource("/" + JarUtils.classNameToClassfilePath(className));
-            if (classpathResource != null) {
-                final Path absolutePackagePath = Paths.get(classpathResource.toURI()).getParent();
-                final int packagePathSegments = className.length() - className.replace(".", "").length();
-                // Remove package segments from path
-                Path path = absolutePackagePath;
-                for (int i = 0; i < packagePathSegments && path != null; i++) {
-                    path = path.getParent();
-                }
-                // Remove up to two more levels for "bin" or "target/classes"
-                for (int i = 0; i < 3 && path != null; i++, path = path.getParent()) {
-                    final Path pom = path.resolve("pom.xml");
-                    try (InputStream is = Files.newInputStream(pom)) {
-                        final Document doc = getSecureDocumentBuilderFactory().newDocumentBuilder().parse(is);
-                        doc.getDocumentElement().normalize();
-                        String version = (String) getSecureXPathFactory().newXPath().compile("/project/version")
-                                .evaluate(doc, XPathConstants.STRING);
-                        if (version != null) {
-                            version = version.trim();
-                            if (!version.isEmpty()) {
-                                return version;
-                            }
-                        }
-                    } catch (final IOException e) {
-                        // Not found
-                    }
-                }
-            }
-        } catch (final Exception e) {
-            // Ignore
-        }
-
-        // Try to get version number from maven properties in jar's META-INF directory
-        try (InputStream is = cls.getResourceAsStream(
-                "/META-INF/maven/" + MAVEN_PACKAGE + "/" + MAVEN_ARTIFACT + "/pom.properties")) {
-            if (is != null) {
-                final Properties p = new Properties();
-                p.load(is);
-                final String version = p.getProperty("version", "").trim();
-                if (!version.isEmpty()) {
-                    return version;
-                }
-            }
-        } catch (final IOException e) {
-            // Ignore
-        }
-
-        // Fallback to using Java API (version number is obtained from MANIFEST.MF)
-        final Package pkg = cls.getPackage();
-        if (pkg != null) {
-            String version = pkg.getImplementationVersion();
-            if (version == null) {
-                version = "";
-            }
-            version = version.trim();
-            if (version.isEmpty()) {
-                version = pkg.getSpecificationVersion();
-                if (version == null) {
-                    version = "";
-                }
-                version = version.trim();
-            }
-            if (!version.isEmpty()) {
-                return version;
-            }
-        }
-        return "unknown";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Helper method to provide a XXE secured DocumentBuilder Factory.
      *
      * reference - https://gist.github.com/AlainODea/1779a7c6a26a5c135280bc9b3b71868f
-     * 
+     *
      * reference - https://rules.sonarsource.com/java/tag/owasp/RSPEC-2755
-     * 
+     *
      * @return DocumentBuilderFactory
      * @throws ParserConfigurationException
      */
@@ -312,7 +236,7 @@ public final class VersionFinder {
      * Helper method to provide a XXE secured XPathFactory Factory.
      *
      * reference - https://rules.sonarsource.com/java/tag/owasp/RSPEC-2755
-     * 
+     *
      * @return XPathFactory
      * @throws XPathFactoryConfigurationException
      */

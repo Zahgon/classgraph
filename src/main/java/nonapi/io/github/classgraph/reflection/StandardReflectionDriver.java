@@ -41,10 +41,15 @@ import java.util.concurrent.Callable;
  * necessary).
  */
 class StandardReflectionDriver extends ReflectionDriver {
+
     private static Method setAccessibleMethod;
+
     private static Method trySetAccessibleMethod;
+
     private static Class<?> accessControllerClass;
+
     private static Class<?> privilegedActionClass;
+
     private static Method accessControllerDoPrivileged;
 
     static {
@@ -71,8 +76,8 @@ class StandardReflectionDriver extends ReflectionDriver {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     private class PrivilegedActionInvocationHandler<T> implements InvocationHandler {
+
         private final Callable<T> callable;
 
         public PrivilegedActionInvocationHandler(final Callable<T> callable) {
@@ -81,7 +86,7 @@ class StandardReflectionDriver extends ReflectionDriver {
 
         @Override
         public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
-            return callable.call();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -92,8 +97,7 @@ class StandardReflectionDriver extends ReflectionDriver {
     @SuppressWarnings("unchecked")
     private <T> T doPrivileged(final Callable<T> callable) throws Throwable {
         if (accessControllerDoPrivileged != null) {
-            final Object privilegedAction = Proxy.newProxyInstance(privilegedActionClass.getClassLoader(),
-                    new Class<?>[] { privilegedActionClass }, new PrivilegedActionInvocationHandler<T>(callable));
+            final Object privilegedAction = Proxy.newProxyInstance(privilegedActionClass.getClassLoader(), new Class<?>[] { privilegedActionClass }, new PrivilegedActionInvocationHandler<T>(callable));
             return (T) accessControllerDoPrivileged.invoke(null, privilegedAction);
         } else {
             // Fall back to invoking in a non-privileged context
@@ -102,7 +106,6 @@ class StandardReflectionDriver extends ReflectionDriver {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     private static boolean tryMakeAccessible(final AccessibleObject obj) {
         if (trySetAccessibleMethod != null) {
             // JDK 9+
@@ -126,76 +129,57 @@ class StandardReflectionDriver extends ReflectionDriver {
 
     @Override
     public boolean makeAccessible(final Object instance, final AccessibleObject obj) {
-        if (isAccessible(instance, obj)) {
-            return true;
-        }
-        try {
-            return doPrivileged(new Callable<Boolean>() {
-                @Override
-                public Boolean call() throws Exception {
-                    return tryMakeAccessible(obj);
-                }
-            });
-        } catch (final Throwable t) {
-            // Fall through
-            return tryMakeAccessible(obj);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Class<?> findClass(final String className) throws Exception {
-        return Class.forName(className);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Method[] getDeclaredMethods(final Class<?> cls) throws Exception {
-        return cls.getDeclaredMethods();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     <T> Constructor<T>[] getDeclaredConstructors(final Class<T> cls) throws Exception {
-        return (Constructor<T>[]) cls.getDeclaredConstructors();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Field[] getDeclaredFields(final Class<?> cls) throws Exception {
-        return cls.getDeclaredFields();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object getField(final Object object, final Field field) throws Exception {
-        makeAccessible(object, field);
-        return field.get(object);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void setField(final Object object, final Field field, final Object value) throws Exception {
-        makeAccessible(object, field);
-        field.set(object, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object getStaticField(final Field field) throws Exception {
-        makeAccessible(null, field);
-        return field.get(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void setStaticField(final Field field, final Object value) throws Exception {
-        makeAccessible(null, field);
-        field.set(null, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object invokeMethod(final Object object, final Method method, final Object... args) throws Exception {
-        makeAccessible(object, method);
-        return method.invoke(object, args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object invokeStaticMethod(final Method method, final Object... args) throws Exception {
-        makeAccessible(null, method);
-        return method.invoke(null, args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

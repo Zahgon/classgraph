@@ -39,16 +39,27 @@ import java.lang.reflect.Method;
  * visibility controls via JNI).
  */
 class NarcissusReflectionDriver extends ReflectionDriver {
+
     private final Class<?> narcissusClass;
+
     private final Method getDeclaredMethods;
+
     private final Method findClass;
+
     private final Method getDeclaredConstructors;
+
     private final Method getDeclaredFields;
+
     private final Method getField;
+
     private final Method setField;
+
     private final Method getStaticField;
+
     private final Method setStaticField;
+
     private final Method invokeMethod;
+
     private final Method invokeStaticMethod;
 
     NarcissusReflectionDriver() throws Exception {
@@ -58,7 +69,6 @@ class NarcissusReflectionDriver extends ReflectionDriver {
         if (!(Boolean) drv.getStaticField(drv.findStaticField(narcissusClass, "libraryLoaded"))) {
             throw new IllegalArgumentException("Could not load Narcissus native library");
         }
-
         // Look up needed methods
         findClass = drv.findStaticMethod(narcissusClass, "findClass", String.class);
         getDeclaredMethods = drv.findStaticMethod(narcissusClass, "getDeclaredMethods", Class.class);
@@ -68,70 +78,68 @@ class NarcissusReflectionDriver extends ReflectionDriver {
         setField = drv.findStaticMethod(narcissusClass, "setField", Object.class, Field.class, Object.class);
         getStaticField = drv.findStaticMethod(narcissusClass, "getStaticField", Field.class);
         setStaticField = drv.findStaticMethod(narcissusClass, "setStaticField", Field.class, Object.class);
-        invokeMethod = drv.findStaticMethod(narcissusClass, "invokeMethod", Object.class, Method.class,
-                Object[].class);
-        invokeStaticMethod = drv.findStaticMethod(narcissusClass, "invokeStaticMethod", Method.class,
-                Object[].class);
+        invokeMethod = drv.findStaticMethod(narcissusClass, "invokeMethod", Object.class, Method.class, Object[].class);
+        invokeStaticMethod = drv.findStaticMethod(narcissusClass, "invokeStaticMethod", Method.class, Object[].class);
     }
 
     @Override
     public boolean isAccessible(final Object instance, final AccessibleObject obj) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean makeAccessible(final Object instance, final AccessibleObject accessibleObject) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Class<?> findClass(final String className) throws Exception {
-        return (Class<?>) findClass.invoke(null, className);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Method[] getDeclaredMethods(final Class<?> cls) throws Exception {
-        return (Method[]) getDeclaredMethods.invoke(null, cls);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     <T> Constructor<T>[] getDeclaredConstructors(final Class<T> cls) throws Exception {
-        return (Constructor<T>[]) getDeclaredConstructors.invoke(null, cls);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Field[] getDeclaredFields(final Class<?> cls) throws Exception {
-        return (Field[]) getDeclaredFields.invoke(null, cls);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object getField(final Object object, final Field field) throws Exception {
-        return getField.invoke(null, object, field);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void setField(final Object object, final Field field, final Object value) throws Exception {
-        setField.invoke(null, object, field, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object getStaticField(final Field field) throws Exception {
-        return getStaticField.invoke(null, field);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void setStaticField(final Field field, final Object value) throws Exception {
-        setStaticField.invoke(null, field, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object invokeMethod(final Object object, final Method method, final Object... args) throws Exception {
-        return invokeMethod.invoke(null, object, method, args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     Object invokeStaticMethod(final Method method, final Object... args) throws Exception {
-        return invokeStaticMethod.invoke(null, method, args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

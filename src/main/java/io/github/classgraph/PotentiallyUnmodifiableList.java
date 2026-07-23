@@ -40,10 +40,15 @@ import java.util.ListIterator;
  *            the element type
  */
 class PotentiallyUnmodifiableList<T> extends ArrayList<T> {
-    /** serialVersionUID. */
+
+    /**
+     * serialVersionUID.
+     */
     static final long serialVersionUID = 1L;
 
-    /** Whether or not the list is modifiable. */
+    /**
+     * Whether or not the list is modifiable.
+     */
     boolean modifiable = true;
 
     /**
@@ -76,219 +81,79 @@ class PotentiallyUnmodifiableList<T> extends ArrayList<T> {
     // Keep Scrutinizer happy
     @Override
     public boolean equals(final Object o) {
-        return super.equals(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Keep Scrutinizer happy
     @Override
     public int hashCode() {
-        return super.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Make this list unmodifiable. */
     void makeUnmodifiable() {
-        modifiable = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean add(final T element) {
-        if (!modifiable) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.add(element);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void add(final int index, final T element) {
-        if (!modifiable) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            super.add(index, element);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean remove(final Object o) {
-        if (!modifiable) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.remove(o);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T remove(final int index) {
-        if (!modifiable) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.remove(index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean addAll(final Collection<? extends T> c) {
-        if (!modifiable && !c.isEmpty()) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.addAll(c);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean addAll(final int index, final Collection<? extends T> c) {
-        if (!modifiable && !c.isEmpty()) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.addAll(index, c);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeAll(final Collection<?> c) {
-        if (!modifiable && !c.isEmpty()) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.removeAll(c);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean retainAll(final Collection<?> c) {
-        if (!modifiable && !isEmpty()) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.retainAll(c);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        if (!modifiable && !isEmpty()) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            super.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T set(final int index, final T element) {
-        if (!modifiable) {
-            throw new IllegalArgumentException("List is immutable");
-        } else {
-            return super.set(index, element);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Provide replacement iterators so that there is no chance of a thread that
     // is trying to sort the empty list causing a ConcurrentModificationException
     // in another thread that is iterating over the empty list (#334)
-
     @Override
     public Iterator<T> iterator() {
-        final Iterator<T> iterator = super.iterator();
-        return new Iterator<T>() {
-            @Override
-            public boolean hasNext() {
-                if (isEmpty()) {
-                    return false;
-                } else {
-                    return iterator.hasNext();
-                }
-            }
-
-            @Override
-            public T next() {
-                return iterator.next();
-            }
-
-            @Override
-            public void remove() {
-                if (!modifiable) {
-                    throw new IllegalArgumentException("List is immutable");
-                } else {
-                    iterator.remove();
-                }
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ListIterator<T> listIterator() {
-        final ListIterator<T> iterator = super.listIterator();
-        return new ListIterator<T>() {
-            @Override
-            public boolean hasNext() {
-                if (isEmpty()) {
-                    return false;
-                } else {
-                    return iterator.hasNext();
-                }
-            }
-
-            @Override
-            public T next() {
-                return iterator.next();
-            }
-
-            @Override
-            public boolean hasPrevious() {
-                if (isEmpty()) {
-                    return false;
-                } else {
-                    return iterator.hasPrevious();
-                }
-            }
-
-            @Override
-            public T previous() {
-                return iterator.previous();
-            }
-
-            @Override
-            public int nextIndex() {
-                if (isEmpty()) {
-                    return 0;
-                } else {
-                    return iterator.nextIndex();
-                }
-            }
-
-            @Override
-            public int previousIndex() {
-                if (isEmpty()) {
-                    return -1;
-                } else {
-                    return iterator.previousIndex();
-                }
-            }
-
-            @Override
-            public void remove() {
-                if (!modifiable) {
-                    throw new IllegalArgumentException("List is immutable");
-                } else {
-                    iterator.remove();
-                }
-            }
-
-            @Override
-            public void set(final T e) {
-                if (!modifiable) {
-                    throw new IllegalArgumentException("List is immutable");
-                } else {
-                    iterator.set(e);
-                }
-            }
-
-            @Override
-            public void add(final T e) {
-                if (!modifiable) {
-                    throw new IllegalArgumentException("List is immutable");
-                } else {
-                    iterator.add(e);
-                }
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

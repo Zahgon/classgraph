@@ -37,13 +37,15 @@ import java.nio.ByteBuffer;
  * {@link ByteBuffer} when it is no longer needed.
  */
 public class CloseableByteBuffer implements Closeable {
+
     private ByteBuffer byteBuffer;
+
     private Runnable onClose;
 
     /**
      * A wrapper for {@link ByteBuffer} that implements the {@link Closeable} interface, releasing the
      * {@link ByteBuffer} when it is no longer needed.
-     * 
+     *
      * @param byteBuffer
      *            The {@link ByteBuffer} to wrap
      * @param onClose
@@ -54,26 +56,12 @@ public class CloseableByteBuffer implements Closeable {
         this.onClose = onClose;
     }
 
-    /**
-     * Get the wrapped ByteBuffer.
-     * 
-     * @return The wrapped {@link ByteBuffer}.
-     */
     public ByteBuffer getByteBuffer() {
-        return byteBuffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Release the wrapped {@link ByteBuffer}. */
     @Override
     public void close() throws IOException {
-        if (onClose != null) {
-            try {
-                onClose.run();
-            } catch (final Exception e) {
-                // Ignore
-            }
-            onClose = null;
-        }
-        byteBuffer = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

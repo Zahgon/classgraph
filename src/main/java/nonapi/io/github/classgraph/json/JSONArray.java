@@ -32,9 +32,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** An intermediate object in the (de)serialization process, representing a JSON array. */
+/**
+ * An intermediate object in the (de)serialization process, representing a JSON array.
+ */
 class JSONArray {
-    /** Array items. */
+
+    /**
+     * Array items.
+     */
     List<Object> items;
 
     /**
@@ -54,50 +59,7 @@ class JSONArray {
         this.items = items;
     }
 
-    /**
-     * Serialize this JSONArray to a string.
-     *
-     * @param jsonReferenceToId
-     *            the map from json reference to id
-     * @param includeNullValuedFields
-     *            whether to include null-valued fields
-     * @param depth
-     *            the nesting depth
-     * @param indentWidth
-     *            the indent width
-     * @param buf
-     *            the buf
-     */
-    void toJSONString(final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId,
-            final boolean includeNullValuedFields, final int depth, final int indentWidth,
-            final StringBuilder buf) {
-        final boolean prettyPrint = indentWidth > 0;
-        final int n = items.size();
-        if (n == 0) {
-            buf.append("[]");
-        } else {
-            buf.append('[');
-            if (prettyPrint) {
-                buf.append('\n');
-            }
-            for (int i = 0; i < n; i++) {
-                final Object item = items.get(i);
-                if (prettyPrint) {
-                    JSONUtils.indent(depth + 1, indentWidth, buf);
-                }
-                JSONSerializer.jsonValToJSONString(item, jsonReferenceToId, includeNullValuedFields, depth + 1,
-                        indentWidth, buf);
-                if (i < n - 1) {
-                    buf.append(',');
-                }
-                if (prettyPrint) {
-                    buf.append('\n');
-                }
-            }
-            if (prettyPrint) {
-                JSONUtils.indent(depth, indentWidth, buf);
-            }
-            buf.append(']');
-        }
+    void toJSONString(final Map<ReferenceEqualityKey<JSONReference>, CharSequence> jsonReferenceToId, final boolean includeNullValuedFields, final int depth, final int indentWidth, final StringBuilder buf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

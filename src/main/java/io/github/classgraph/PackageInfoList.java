@@ -30,9 +30,14 @@ package io.github.classgraph;
 
 import java.util.Collection;
 
-/** A list of {@link PackageInfo} objects. */
+/**
+ * A list of {@link PackageInfo} objects.
+ */
 public class PackageInfoList extends MappableInfoList<PackageInfo> {
-    /** serialVersionUID */
+
+    /**
+     * serialVersionUID
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -62,70 +67,75 @@ public class PackageInfoList extends MappableInfoList<PackageInfo> {
         super(packageInfoCollection);
     }
 
-    /** An unmodifiable {@link PackageInfoList}. */
+    /**
+     * An unmodifiable {@link PackageInfoList}.
+     */
     static final PackageInfoList EMPTY_LIST = new PackageInfoList() {
-        /** serialVersionUID */
+
+        /**
+         * serialVersionUID
+         */
         private static final long serialVersionUID = 1L;
 
         @Override
         public boolean add(final PackageInfo e) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void add(final int index, final PackageInfo element) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean remove(final Object o) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public PackageInfo remove(final int index) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean addAll(final Collection<? extends PackageInfo> c) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean addAll(final int index, final Collection<? extends PackageInfo> c) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean removeAll(final Collection<?> c) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean retainAll(final Collection<?> c) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public PackageInfo set(final int index, final PackageInfo element) {
-            throw new IllegalArgumentException("List is immutable");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Filter an {@link PackageInfoList} using a predicate mapping an {@link PackageInfo} object to a boolean,
      * producing another {@link PackageInfoList} for all items in the list for which the predicate is true.
      */
     @FunctionalInterface
     public interface PackageInfoFilter {
+
         /**
          * Whether or not to allow an {@link PackageInfo} list item through the filter.
          *
@@ -137,21 +147,7 @@ public class PackageInfoList extends MappableInfoList<PackageInfo> {
         boolean accept(PackageInfo packageInfo);
     }
 
-    /**
-     * Find the subset of the {@link PackageInfo} objects in this list for which the given filter predicate is true.
-     *
-     * @param filter
-     *            The {@link PackageInfoFilter} to apply.
-     * @return The subset of the {@link PackageInfo} objects in this list for which the given filter predicate is
-     *         true.
-     */
     public PackageInfoList filter(final PackageInfoFilter filter) {
-        final PackageInfoList packageInfoFiltered = new PackageInfoList();
-        for (final PackageInfo resource : this) {
-            if (filter.accept(resource)) {
-                packageInfoFiltered.add(resource);
-            }
-        }
-        return packageInfoFiltered;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

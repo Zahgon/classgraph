@@ -31,44 +31,68 @@ package nonapi.io.github.classgraph.fastzipfilereader;
 import java.io.IOException;
 import java.util.Calendar;
 import java.util.TimeZone;
-
 import nonapi.io.github.classgraph.fileslice.Slice;
 import nonapi.io.github.classgraph.fileslice.reader.RandomAccessReader;
 import nonapi.io.github.classgraph.utils.VersionFinder;
 
-/** A zip entry within a {@link LogicalZipFile}. */
+/**
+ * A zip entry within a {@link LogicalZipFile}.
+ */
 public class FastZipEntry implements Comparable<FastZipEntry> {
-    /** The parent logical zipfile. */
+
+    /**
+     * The parent logical zipfile.
+     */
     final LogicalZipFile parentLogicalZipFile;
 
-    /** The offset of the entry's local header, as an offset relative to the parent logical zipfile. */
+    /**
+     * The offset of the entry's local header, as an offset relative to the parent logical zipfile.
+     */
     private final long locHeaderPos;
 
-    /** The zip entry path. */
+    /**
+     * The zip entry path.
+     */
     public final String entryName;
 
-    /** True if the zip entry is deflated; false if the zip entry is stored. */
+    /**
+     * True if the zip entry is deflated; false if the zip entry is stored.
+     */
     final boolean isDeflated;
 
-    /** The compressed size of the zip entry, in bytes. */
+    /**
+     * The compressed size of the zip entry, in bytes.
+     */
     public final long compressedSize;
 
-    /** The uncompressed size of the zip entry, in bytes. */
+    /**
+     * The uncompressed size of the zip entry, in bytes.
+     */
     public final long uncompressedSize;
 
-    /** The last modified millis since the epoch, or 0L if it is unknown */
+    /**
+     * The last modified millis since the epoch, or 0L if it is unknown
+     */
     private long lastModifiedTimeMillis;
 
-    /** The last modified time in MSDOS format, if {@link FastZipEntry#lastModifiedTimeMillis} is 0L. */
+    /**
+     * The last modified time in MSDOS format, if {@link FastZipEntry#lastModifiedTimeMillis} is 0L.
+     */
     private final int lastModifiedTimeMSDOS;
 
-    /** The last modified date in MSDOS format, if {@link FastZipEntry#lastModifiedTimeMillis} is 0L. */
+    /**
+     * The last modified date in MSDOS format, if {@link FastZipEntry#lastModifiedTimeMillis} is 0L.
+     */
     private final int lastModifiedDateMSDOS;
 
-    /** The file attributes for this resource, or 0 if unknown. */
+    /**
+     * The file attributes for this resource, or 0 if unknown.
+     */
     public final int fileAttributes;
 
-    /** The {@link Slice} for the zip entry's raw data (which can be either stored or deflated). */
+    /**
+     * The {@link Slice} for the zip entry's raw data (which can be either stored or deflated).
+     */
     private Slice slice;
 
     /**
@@ -82,10 +106,9 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
     public final String entryNameUnversioned;
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Constructor.
-     * 
+     *
      * @param parentLogicalZipFile
      *            The parent logical zipfile containing this entry.
      * @param locHeaderPos
@@ -108,10 +131,7 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
      * @param fileAttributes
      *            The POSIX file attribute bits from the zip entry.
      */
-    FastZipEntry(final LogicalZipFile parentLogicalZipFile, final long locHeaderPos, final String entryName,
-            final boolean isDeflated, final long compressedSize, final long uncompressedSize,
-            final long lastModifiedTimeMillis, final int lastModifiedTimeMSDOS, final int lastModifiedDateMSDOS,
-            final int fileAttributes, final boolean enableMultiReleaseVersions) {
+    FastZipEntry(final LogicalZipFile parentLogicalZipFile, final long locHeaderPos, final String entryName, final boolean isDeflated, final long compressedSize, final long uncompressedSize, final long lastModifiedTimeMillis, final int lastModifiedTimeMSDOS, final int lastModifiedDateMSDOS, final int fileAttributes, final boolean enableMultiReleaseVersions) {
         this.parentLogicalZipFile = parentLogicalZipFile;
         this.locHeaderPos = locHeaderPos;
         this.entryName = entryName;
@@ -122,18 +142,15 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
         this.lastModifiedTimeMSDOS = lastModifiedTimeMSDOS;
         this.lastModifiedDateMSDOS = lastModifiedDateMSDOS;
         this.fileAttributes = fileAttributes;
-
         // Get multi-release jar version number, and strip any version prefix
         int entryVersion = 8;
         String entryNameWithoutVersionPrefix = entryName;
-        if (entryName.startsWith(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX)
-                && entryName.length() > LogicalZipFile.MULTI_RELEASE_PATH_PREFIX.length() + 1) {
+        if (entryName.startsWith(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX) && entryName.length() > LogicalZipFile.MULTI_RELEASE_PATH_PREFIX.length() + 1) {
             // This is a multi-release jar path
             final int nextSlashIdx = entryName.indexOf('/', LogicalZipFile.MULTI_RELEASE_PATH_PREFIX.length());
             if (nextSlashIdx > 0) {
                 // Get path after version number, i.e. strip "META-INF/versions/{versionInt}/" prefix
-                final String versionStr = entryName.substring(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX.length(),
-                        nextSlashIdx);
+                final String versionStr = entryName.substring(LogicalZipFile.MULTI_RELEASE_PATH_PREFIX.length(), nextSlashIdx);
                 // For multi-release jars, the version number has to be an int >= 9
                 // Integer.parseInt() is slow, so this is a custom implementation (this is called many times
                 // for large classpaths, and Integer.parseInt() was a bit of a bottleneck, surprisingly)
@@ -177,102 +194,22 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Lazily get zip entry slice -- this is deferred until zip entry data needs to be read, in order to avoid
-     * randomly seeking within zipfile for every entry as the central directory is read.
-     *
-     * @return the offset within the physical zip file of the entry's start offset.
-     * @throws IOException
-     *             If an I/O exception occurs.
-     */
     public Slice getSlice() throws IOException {
-        if (slice == null) {
-            final RandomAccessReader randomAccessReader = parentLogicalZipFile.slice.randomAccessReader();
-
-            // Check header magic
-            if (randomAccessReader.readInt(locHeaderPos) != 0x04034b50) {
-                throw new IOException("Zip entry has bad LOC header: " + entryName);
-            }
-            final long dataStartPos = locHeaderPos + 30 + randomAccessReader.readShort(locHeaderPos + 26)
-                    + randomAccessReader.readShort(locHeaderPos + 28);
-            if (dataStartPos > parentLogicalZipFile.slice.sliceLength) {
-                throw new IOException("Unexpected EOF when trying to read zip entry data: " + entryName);
-            }
-
-            // Create a new Slice that wraps just the data of the zip entry, and mark whether it is deflated
-            slice = parentLogicalZipFile.slice.slice(dataStartPos, compressedSize, isDeflated, uncompressedSize);
-        }
-        return slice;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the path to this zip entry, using "!/" as a separator between the parent logical zipfile and the entry
-     * name.
-     *
-     * @return the path of the entry
-     */
     public String getPath() {
-        return parentLogicalZipFile.getPath() + "!/" + entryName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the last modified time in Epoch millis, or 0L if unknown.
-     *
-     * @return the last modified time in Epoch millis.
-     */
     public long getLastModifiedTimeMillis() {
-        // If lastModifiedTimeMillis is zero, but there is an MSDOS date and time available
-        if (lastModifiedTimeMillis == 0L && (lastModifiedDateMSDOS != 0 || lastModifiedTimeMSDOS != 0)) {
-            // Convert from MS-DOS Date & Time Format to Epoch millis
-            final int lastModifiedSecond = (lastModifiedTimeMSDOS & 0b11111) * 2;
-            final int lastModifiedMinute = lastModifiedTimeMSDOS >> 5 & 0b111111;
-            final int lastModifiedHour = lastModifiedTimeMSDOS >> 11;
-            final int lastModifiedDay = lastModifiedDateMSDOS & 0b11111;
-            final int lastModifiedMonth = (lastModifiedDateMSDOS >> 5 & 0b111) - 1;
-            final int lastModifiedYear = (lastModifiedDateMSDOS >> 9) + 1980;
-
-            final Calendar lastModifiedCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-            lastModifiedCalendar.set(lastModifiedYear, lastModifiedMonth, lastModifiedDay, lastModifiedHour,
-                    lastModifiedMinute, lastModifiedSecond);
-            lastModifiedCalendar.set(Calendar.MILLISECOND, 0);
-
-            // Cache converted time by overwriting the zero lastModifiedTimeMillis field
-            lastModifiedTimeMillis = lastModifiedCalendar.getTimeInMillis();
-        }
-
-        // Return the last modified time, or 0L if it is totally unknown.
-        return lastModifiedTimeMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sort in decreasing order of version number, then lexicographically increasing order of unversioned entry
-     * path.
-     *
-     * @param o
-     *            the object to compare to
-     * @return the result of comparison
-     */
     @Override
     public int compareTo(final FastZipEntry o) {
-        final int diff0 = o.version - this.version;
-        if (diff0 != 0) {
-            return diff0;
-        }
-        final int diff1 = entryNameUnversioned.compareTo(o.entryNameUnversioned);
-        if (diff1 != 0) {
-            return diff1;
-        }
-        final int diff2 = entryName.compareTo(o.entryName);
-        if (diff2 != 0) {
-            return diff2;
-        }
-        // In case of multiple entries with the same entry name, return them in consecutive order of location,
-        // so that the earliest entry overrides later entries (this is an arbitrary decision for consistency)
-        final long diff3 = locHeaderPos - o.locHeaderPos;
-        return diff3 < 0L ? -1 : diff3 > 0L ? 1 : 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -280,7 +217,7 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
      */
     @Override
     public int hashCode() {
-        return parentLogicalZipFile.hashCode() ^ version ^ entryName.hashCode() ^ (int) locHeaderPos;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -288,13 +225,7 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        } else if (!(obj instanceof FastZipEntry)) {
-            return false;
-        }
-        final FastZipEntry other = (FastZipEntry) obj;
-        return this.parentLogicalZipFile.equals(other.parentLogicalZipFile) && this.compareTo(other) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -302,6 +233,6 @@ public class FastZipEntry implements Comparable<FastZipEntry> {
      */
     @Override
     public String toString() {
-        return "jar:file:" + getPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

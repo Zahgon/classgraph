@@ -35,14 +35,18 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.scanspec.ScanSpec;
 import nonapi.io.github.classgraph.utils.Assert;
 import nonapi.io.github.classgraph.utils.CollectionUtils;
 
-/** Holds metadata about a package encountered during a scan. */
+/**
+ * Holds metadata about a package encountered during a scan.
+ */
 public class PackageInfo implements Comparable<PackageInfo>, HasName {
-    /** Name of the package. */
+
+    /**
+     * Name of the package.
+     */
     private String name;
 
     /**
@@ -51,21 +55,30 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
      */
     private Set<AnnotationInfo> annotationInfoSet;
 
-    /** {@link AnnotationInfo} for any annotations on the package-info.class file, if present, else null. */
+    /**
+     * {@link AnnotationInfo} for any annotations on the package-info.class file, if present, else null.
+     */
     private AnnotationInfoList annotationInfo;
 
-    /** The parent package of this package. */
+    /**
+     * The parent package of this package.
+     */
     private PackageInfo parent;
 
-    /** The child packages of this package. */
+    /**
+     * The child packages of this package.
+     */
     private Set<PackageInfo> children;
 
-    /** Set of classes in the package. */
+    /**
+     * Set of classes in the package.
+     */
     private Map<String, ClassInfo> memberClassNameToClassInfo;
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Deerialization constructor. */
+    /**
+     * Deerialization constructor.
+     */
     PackageInfo() {
         // Empty
     }
@@ -80,177 +93,61 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
         this.name = packageName;
     }
 
-    /**
-     * The package name ("" for the root package).
-     *
-     * @return the name
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Add annotations found in a package descriptor classfile.
-     *
-     * @param packageAnnotations
-     *            the package annotations
-     */
     void addAnnotations(final AnnotationInfoList packageAnnotations) {
-        // Add class annotations from the package-info.class file
-        if (packageAnnotations != null && !packageAnnotations.isEmpty()) {
-            if (annotationInfoSet == null) {
-                annotationInfoSet = new LinkedHashSet<>();
-            }
-            annotationInfoSet.addAll(packageAnnotations);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Merge a {@link ClassInfo} object for a package-info.class file into this PackageInfo. (The same
-     * package-info.class file may be present in multiple definitions of the package in different modules.)
-     *
-     * @param classInfo
-     *            the {@link ClassInfo} object to add to the package.
-     */
     void addClassInfo(final ClassInfo classInfo) {
-        if (memberClassNameToClassInfo == null) {
-            memberClassNameToClassInfo = new HashMap<>();
-        }
-        memberClassNameToClassInfo.put(classInfo.getName(), classInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     void setScanResult(final ScanResult scanResult) {
-        if (annotationInfoSet != null) {
-            for (final AnnotationInfo ai : annotationInfoSet) {
-                ai.setScanResult(scanResult);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the annotation on this package, or null if the package does not have the annotation.
-     * 
-     * @param annotation
-     *            The annotation.
-     * @return An {@link AnnotationInfo} object representing the annotation on this package, or null if the package
-     *         does not have the annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return getAnnotationInfo(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the named annotation on this package, or null if the package does not have the named annotation.
-     *
-     * @param annotationName
-     *            The annotation name.
-     * @return An {@link AnnotationInfo} object representing the named annotation on this package, or null if the
-     *         package does not have the named annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final String annotationName) {
-        return getAnnotationInfo().get(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get any annotations on the {@code package-info.class} file.
-     *
-     * @return the annotations on the {@code package-info.class} file.
-     */
     public AnnotationInfoList getAnnotationInfo() {
-        if (annotationInfo == null) {
-            if (annotationInfoSet == null) {
-                annotationInfo = AnnotationInfoList.EMPTY_LIST;
-            } else {
-                annotationInfo = new AnnotationInfoList();
-                annotationInfo.addAll(annotationInfoSet);
-            }
-        }
-        return annotationInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the package has the annotation.
-     *
-     * @param annotation
-     *            The annotation.
-     * @return true if this package has the annotation.
-     */
     public boolean hasAnnotation(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return hasAnnotation(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the package has the named annotation.
-     *
-     * @param annotationName
-     *            The name of an annotation.
-     * @return true if this package has the named annotation.
-     */
     public boolean hasAnnotation(final String annotationName) {
-        return getAnnotationInfo().containsName(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * The parent package of this package, or null if this is the root package.
-     *
-     * @return the parent package, or null if this is the root package.
-     */
     public PackageInfo getParent() {
-        return parent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The child packages of this package, or the empty list if none.
-     *
-     * @return the child packages, or the empty list if none.
-     */
     public PackageInfoList getChildren() {
-        if (children == null) {
-            return PackageInfoList.EMPTY_LIST;
-        }
-        final PackageInfoList childrenSorted = new PackageInfoList(children);
-        // Ensure children are sorted
-        CollectionUtils.sortIfNotEmpty(childrenSorted, new Comparator<PackageInfo>() {
-            @Override
-            public int compare(final PackageInfo o1, final PackageInfo o2) {
-                return o1.name.compareTo(o2.name);
-            }
-        });
-        return childrenSorted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the {@link ClassInfo} object for the named class in this package, or null if the class was not found in
-     * this package.
-     *
-     * @param className
-     *            the class name
-     * @return the {@link ClassInfo} object for the named class in this package, or null if the class was not found
-     *         in this package.
-     */
     public ClassInfo getClassInfo(final String className) {
-        return memberClassNameToClassInfo == null ? null : memberClassNameToClassInfo.get(className);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link ClassInfo} objects for all classes that are members of this package.
-     *
-     * @return the {@link ClassInfo} objects for all classes that are members of this package.
-     */
     public ClassInfoList getClassInfo() {
-        return memberClassNameToClassInfo == null ? ClassInfoList.EMPTY_LIST
-                : new ClassInfoList(new HashSet<>(memberClassNameToClassInfo.values()), /* sortByName = */ true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -268,92 +165,26 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
         }
     }
 
-    /**
-     * Get the {@link ClassInfo} objects for all classes that are members of this package or a sub-package.
-     *
-     * @return the the {@link ClassInfo} objects for all classes that are members of this package or a sub-package.
-     */
     public ClassInfoList getClassInfoRecursive() {
-        final Set<ClassInfo> reachableClassInfo = new HashSet<>();
-        obtainClassInfoRecursive(reachableClassInfo);
-        return new ClassInfoList(reachableClassInfo, /* sortByName = */ true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the name of the parent package of a parent, or the package of the named class.
-     *
-     * @param packageOrClassName
-     *            The package or class name.
-     * @return the parent package, or the package of the named class, or null if packageOrClassName is the root
-     *         package ("").
-     */
     static String getParentPackageName(final String packageOrClassName) {
-        if (packageOrClassName.isEmpty()) {
-            return null;
-        }
-        final int lastDotIdx = packageOrClassName.lastIndexOf('.');
-        return lastDotIdx < 0 ? "" : packageOrClassName.substring(0, lastDotIdx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link PackageInfo} object for the named package, creating it if it doesn't exist, and also creating
-     * {@link PackageInfo} objects for any needed parent packages for which a {@link PackageInfo} has not yet been
-     * created.
-     *
-     * @param packageName
-     *            the package name
-     * @param packageNameToPackageInfo
-     *            a map from package name to package info
-     * @param scanSpec
-     *            the ScanSpec.
-     * @return the {@link PackageInfo} for the named package.
-     */
-    static PackageInfo getOrCreatePackage(final String packageName,
-            final Map<String, PackageInfo> packageNameToPackageInfo, final ScanSpec scanSpec) {
-        // Get or create PackageInfo object for this package
-        PackageInfo packageInfo = packageNameToPackageInfo.get(packageName);
-        if (packageInfo != null) {
-            // PackageInfo object already exists for this package
-            return packageInfo;
-        }
-
-        // Create new PackageInfo for this package
-        packageNameToPackageInfo.put(packageName, packageInfo = new PackageInfo(packageName));
-
-        // If this is not the root package ("")
-        if (!packageName.isEmpty()) {
-            // Recursively create PackageInfo objects for parent packages (until a parent package that already
-            // exists or that is not accepted is reached), and connect each ancestral package to its parent
-            final String parentPackageName = getParentPackageName(packageInfo.name);
-            if (scanSpec.packageAcceptReject.isAcceptedAndNotRejected(parentPackageName)
-                    || scanSpec.packagePrefixAcceptReject.isAcceptedAndNotRejected(parentPackageName)) {
-                final PackageInfo parentPackageInfo = getOrCreatePackage(parentPackageName,
-                        packageNameToPackageInfo, scanSpec);
-                if (parentPackageInfo != null) {
-                    // Link package to parent
-                    if (parentPackageInfo.children == null) {
-                        parentPackageInfo.children = new HashSet<>();
-                    }
-                    parentPackageInfo.children.add(packageInfo);
-                    packageInfo.parent = parentPackageInfo;
-                }
-            }
-        }
-
-        // Return the newly-created PackageInfo object
-        return packageInfo;
+    static PackageInfo getOrCreatePackage(final String packageName, final Map<String, PackageInfo> packageNameToPackageInfo, final ScanSpec scanSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     @Override
     public int compareTo(final PackageInfo o) {
-        return this.name.compareTo(o.name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -361,7 +192,7 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
      */
     @Override
     public int hashCode() {
-        return name.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -369,12 +200,7 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof PackageInfo)) {
-            return false;
-        }
-        return this.name.equals(((PackageInfo) obj).name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -382,6 +208,6 @@ public class PackageInfo implements Comparable<PackageInfo>, HasName {
      */
     @Override
     public String toString() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

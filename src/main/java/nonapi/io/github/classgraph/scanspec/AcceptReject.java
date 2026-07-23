@@ -34,36 +34,69 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-
 import nonapi.io.github.classgraph.utils.CollectionUtils;
 import nonapi.io.github.classgraph.utils.FastPathResolver;
 import nonapi.io.github.classgraph.utils.FileUtils;
 import nonapi.io.github.classgraph.utils.JarUtils;
 
-/** A class storing accept or reject criteria. */
+/**
+ * A class storing accept or reject criteria.
+ */
 public abstract class AcceptReject {
-    /** Accepted items (whole-string match). */
+
+    /**
+     * Accepted items (whole-string match).
+     */
     protected Set<String> accept;
-    /** Rejected items (whole-string match). */
+
+    /**
+     * Rejected items (whole-string match).
+     */
     protected Set<String> reject;
-    /** Accepted items (prefix match), as a set. */
+
+    /**
+     * Accepted items (prefix match), as a set.
+     */
     protected Set<String> acceptPrefixesSet;
-    /** Accepted items (prefix match), as a sorted list. */
+
+    /**
+     * Accepted items (prefix match), as a sorted list.
+     */
     protected List<String> acceptPrefixes;
-    /** Rejected items (prefix match). */
+
+    /**
+     * Rejected items (prefix match).
+     */
     protected List<String> rejectPrefixes;
-    /** Accept glob strings. (Serialized to JSON, for logging purposes.) */
+
+    /**
+     * Accept glob strings. (Serialized to JSON, for logging purposes.)
+     */
     protected Set<String> acceptGlobs;
-    /** Reject glob strings. (Serialized to JSON, for logging purposes.) */
+
+    /**
+     * Reject glob strings. (Serialized to JSON, for logging purposes.)
+     */
     protected Set<String> rejectGlobs;
-    /** Accept regexp patterns. (Not serialized to JSON.) */
+
+    /**
+     * Accept regexp patterns. (Not serialized to JSON.)
+     */
     protected transient List<Pattern> acceptPatterns;
-    /** Reject regexp patterns. (Not serialized to JSON.) */
+
+    /**
+     * Reject regexp patterns. (Not serialized to JSON.)
+     */
     protected transient List<Pattern> rejectPatterns;
-    /** The separator character. */
+
+    /**
+     * The separator character.
+     */
     protected char separatorChar;
 
-    /** Deserialization constructor. */
+    /**
+     * Deserialization constructor.
+     */
     public AcceptReject() {
     }
 
@@ -77,9 +110,14 @@ public abstract class AcceptReject {
         this.separatorChar = separatorChar;
     }
 
-    /** Accept/reject for prefix strings. */
+    /**
+     * Accept/reject for prefix strings.
+     */
     public static class AcceptRejectPrefix extends AcceptReject {
-        /** Deserialization constructor. */
+
+        /**
+         * Deserialization constructor.
+         */
         public AcceptRejectPrefix() {
             super();
         }
@@ -94,129 +132,45 @@ public abstract class AcceptReject {
             super(separatorChar);
         }
 
-        /**
-         * Add to the accept.
-         *
-         * @param str
-         *            the string to accept
-         */
         @Override
         public void addToAccept(final String str) {
-            if (str.contains("*")) {
-                throw new IllegalArgumentException("Cannot use a glob wildcard here: " + str);
-            }
-            if (this.acceptPrefixesSet == null) {
-                this.acceptPrefixesSet = new HashSet<>();
-            }
-            this.acceptPrefixesSet.add(str);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Add to the reject.
-         *
-         * @param str
-         *            the string to reject
-         */
         @Override
         public void addToReject(final String str) {
-            if (str.contains("*")) {
-                throw new IllegalArgumentException("Cannot use a glob wildcard here: " + str);
-            }
-            if (this.rejectPrefixes == null) {
-                this.rejectPrefixes = new ArrayList<>();
-            }
-            this.rejectPrefixes.add(str);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string has an accepted/non-rejected prefix.
-         *
-         * @param str
-         *            the string to test
-         * @return true if string is accepted and not rejected
-         */
         @Override
         public boolean isAcceptedAndNotRejected(final String str) {
-            boolean isAccepted = acceptPrefixes == null;
-            if (!isAccepted) {
-                for (final String prefix : acceptPrefixes) {
-                    if (str.startsWith(prefix)) {
-                        isAccepted = true;
-                        break;
-                    }
-                }
-            }
-            if (!isAccepted) {
-                return false;
-            }
-            if (rejectPrefixes != null) {
-                for (final String prefix : rejectPrefixes) {
-                    if (str.startsWith(prefix)) {
-                        return false;
-                    }
-                }
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string has an accepted prefix.
-         *
-         * @param str
-         *            the string to test
-         * @return true if string is accepted
-         */
         @Override
         public boolean isAccepted(final String str) {
-            boolean isAccepted = acceptPrefixes == null;
-            if (!isAccepted) {
-                for (final String prefix : acceptPrefixes) {
-                    if (str.startsWith(prefix)) {
-                        isAccepted = true;
-                        break;
-                    }
-                }
-            }
-            return isAccepted;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Prefix-of-prefix is invalid -- throws {@link IllegalArgumentException}.
-         *
-         * @param str
-         *            the string to test
-         * @return (does not return, throws exception)
-         * @throws IllegalArgumentException
-         *             always
-         */
         @Override
         public boolean acceptHasPrefix(final String str) {
-            throw new IllegalArgumentException("Can only find prefixes of whole strings");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string has a rejected prefix.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string has a rejected prefix
-         */
         @Override
         public boolean isRejected(final String str) {
-            if (rejectPrefixes != null) {
-                for (final String prefix : rejectPrefixes) {
-                    if (str.startsWith(prefix)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /** Accept/reject for whole-strings matches. */
+    /**
+     * Accept/reject for whole-strings matches.
+     */
     public static class AcceptRejectWholeString extends AcceptReject {
-        /** Deserialization constructor. */
+
+        /**
+         * Deserialization constructor.
+         */
         public AcceptRejectWholeString() {
             super();
         }
@@ -231,141 +185,45 @@ public abstract class AcceptReject {
             super(separatorChar);
         }
 
-        /**
-         * Add to the accept.
-         *
-         * @param str
-         *            the string to accept
-         */
         @Override
         public void addToAccept(final String str) {
-            if (str.contains("*")) {
-                if (this.acceptGlobs == null) {
-                    this.acceptGlobs = new HashSet<>();
-                    this.acceptPatterns = new ArrayList<>();
-                }
-                this.acceptGlobs.add(str);
-                this.acceptPatterns.add(globToPattern(str, /* simpleGlob = */ true));
-            } else {
-                if (this.accept == null) {
-                    this.accept = new HashSet<>();
-                }
-                this.accept.add(str);
-            }
-
-            // For AcceptRejectWholeString, which doesn't perform prefix matches like AcceptRejectPrefix,
-            // use acceptPrefixes to store all parent prefixes of an accepted path, so that
-            // acceptHasPrefix() can operate efficiently on very large accepts (#338),
-            // in particular where the size of the accept is much larger than the maximum path depth.
-            if (this.acceptPrefixesSet == null) {
-                this.acceptPrefixesSet = new HashSet<>();
-                acceptPrefixesSet.add("");
-                acceptPrefixesSet.add("/");
-            }
-            final String separator = Character.toString(separatorChar);
-            String prefix = str;
-            if (prefix.contains("*")) {
-                // Stop performing prefix search at first '*' -- this means prefix matching will
-                // break if there is more than one '*' in the path
-                prefix = prefix.substring(0, prefix.indexOf('*'));
-                // /path/to/wildcard*.jar -> /path/to
-                // /path/to/*.jar -> /path/to
-                final int sepIdx = prefix.lastIndexOf(separatorChar);
-                if (sepIdx < 0) {
-                    prefix = "";
-                } else {
-                    prefix = prefix.substring(0, prefix.lastIndexOf(separatorChar));
-                }
-            }
-            // Strip off any final separator
-            while (prefix.endsWith(separator)) {
-                prefix = prefix.substring(0, prefix.length() - 1);
-            }
-            // Add str itself as a prefix (this will only match a parent dir for 
-            for (; !prefix.isEmpty(); prefix = FileUtils.getParentDirPath(prefix, separatorChar)) {
-                acceptPrefixesSet.add(prefix + separatorChar);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Add to the reject.
-         *
-         * @param str
-         *            the string to reject
-         */
         @Override
         public void addToReject(final String str) {
-            if (str.contains("*")) {
-                if (this.rejectGlobs == null) {
-                    this.rejectGlobs = new HashSet<>();
-                    this.rejectPatterns = new ArrayList<>();
-                }
-                this.rejectGlobs.add(str);
-                this.rejectPatterns.add(globToPattern(str, /* simpleGlob = */ true));
-            } else {
-                if (this.reject == null) {
-                    this.reject = new HashSet<>();
-                }
-                this.reject.add(str);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is accepted and not rejected.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is accepted and not rejected
-         */
         @Override
         public boolean isAcceptedAndNotRejected(final String str) {
-            return isAccepted(str) && !isRejected(str);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is accepted.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is accepted
-         */
         @Override
         public boolean isAccepted(final String str) {
-            return (accept == null && acceptPatterns == null) || (accept != null && accept.contains(str))
-                    || matchesPatternList(str, acceptPatterns);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is a prefix of an accepted string.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is a prefix of an accepted string
-         */
         @Override
         public boolean acceptHasPrefix(final String str) {
-            if (acceptPrefixesSet == null) {
-                return false;
-            }
-            return acceptPrefixesSet.contains(str);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is rejected.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is rejected
-         */
         @Override
         public boolean isRejected(final String str) {
-            return (reject != null && reject.contains(str)) || matchesPatternList(str, rejectPatterns);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /** Accept/reject for leaf matches. */
+    /**
+     * Accept/reject for leaf matches.
+     */
     public static class AcceptRejectLeafname extends AcceptRejectWholeString {
-        /** Deserialization constructor. */
+
+        /**
+         * Deserialization constructor.
+         */
         public AcceptRejectLeafname() {
             super();
         }
@@ -380,76 +238,34 @@ public abstract class AcceptReject {
             super(separatorChar);
         }
 
-        /**
-         * Add to the accept.
-         *
-         * @param str
-         *            the string to accept
-         */
         @Override
         public void addToAccept(final String str) {
-            super.addToAccept(JarUtils.leafName(str));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Add to the reject.
-         *
-         * @param str
-         *            the string to reject
-         */
         @Override
         public void addToReject(final String str) {
-            super.addToReject(JarUtils.leafName(str));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is accepted and not rejected.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is accepted and not rejected
-         */
         @Override
         public boolean isAcceptedAndNotRejected(final String str) {
-            return super.isAcceptedAndNotRejected(JarUtils.leafName(str));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is accepted.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is accepted
-         */
         @Override
         public boolean isAccepted(final String str) {
-            return super.isAccepted(JarUtils.leafName(str));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Prefix tests are invalid for jar leafnames -- throws {@link IllegalArgumentException}.
-         *
-         * @param str
-         *            the string to test
-         * @return (does not return, throws exception)
-         * @throws IllegalArgumentException
-         *             always
-         */
         @Override
         public boolean acceptHasPrefix(final String str) {
-            throw new IllegalArgumentException("Can only find prefixes of whole strings");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Check if the requested string is rejected.
-         *
-         * @param str
-         *            the string to test
-         * @return true if the string is rejected
-         */
         @Override
         public boolean isRejected(final String str) {
-            return super.isRejected(JarUtils.leafName(str));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -505,93 +321,28 @@ public abstract class AcceptReject {
      */
     public abstract boolean isRejected(final String str);
 
-    /**
-     * Remove initial and final '/' characters, if any.
-     * 
-     * @param path
-     *            The path to normalize.
-     * @return The normalized path.
-     */
     public static String normalizePath(final String path) {
-        String pathResolved = FastPathResolver.resolve(path);
-        while (pathResolved.startsWith("/")) {
-            pathResolved = pathResolved.substring(1);
-        }
-        return pathResolved;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove initial and final '.' characters, if any.
-     * 
-     * @param packageOrClassName
-     *            The package or class name.
-     * @return The normalized package or class name.
-     */
     public static String normalizePackageOrClassName(final String packageOrClassName) {
-        return normalizePath(packageOrClassName.replace('.', '/')).replace('/', '.');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert a path to a package name.
-     * 
-     * @param path
-     *            The path.
-     * @return The package name.
-     */
     public static String pathToPackageName(final String path) {
-        return path.replace('/', '.');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert a package name to a path.
-     * 
-     * @param packageName
-     *            The package name.
-     * @return The path.
-     */
     public static String packageNameToPath(final String packageName) {
-        return packageName.replace('.', '/');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert a class name to a classfile path.
-     * 
-     * @param className
-     *            The class name.
-     * @return The classfile path (including a ".class" suffix).
-     */
     public static String classNameToClassfilePath(final String className) {
-        return JarUtils.classNameToClassfilePath(className);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert a spec with a '*' glob character into a regular expression.
-     * 
-     * @param glob
-     *            The glob string.
-     * @param simpleGlob
-     *            if true, handles simple globs: "*" matches zero or more characters (replaces "." with "\\.", "*"
-     *            with ".*", then compiles a regular expression). If false, handles filesystem-style globs: "**"
-     *            matches zero or more characters, "*" matches zero or more characters other than "/", "?" matches
-     *            one character (replaces "." with "\\.", "**" with ".*", "*" with "[^/]*", and "?" with ".", then
-     *            compiles a regular expression).
-     * @return The Pattern created from the glob string.
-     */
     public static Pattern globToPattern(final String glob, final boolean simpleGlob) {
-        // TODO: when API is next changed, make all glob behavior consistent between accept/reject criteria
-        // and resource filtering (i.e. enforce simpleGlob == false, at least for accept/reject criteria for
-        // paths, although packages/classes would need different handling because ** should work across
-        // packages of any depth, rather than paths of any number of segments)
-        return Pattern.compile("^" //
-                + (simpleGlob //
-                        ? glob.replace(".", "\\.") //
-                                .replace("*", ".*") //
-                        : glob.replace(".", "\\.") //
-                                .replace("*", "[^/]*") //
-                                .replace("[^/]*[^/]*", ".*") //
-                                .replace('?', '.') //
-                ) //
-                + "$");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -614,68 +365,28 @@ public abstract class AcceptReject {
         return false;
     }
 
-    /**
-     * Check if the accept is empty.
-     *
-     * @return true if there were no accept criteria added.
-     */
     public boolean acceptIsEmpty() {
-        return accept == null && acceptPrefixes == null && acceptGlobs == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the reject is empty.
-     *
-     * @return true if there were no reject criteria added.
-     */
     public boolean rejectIsEmpty() {
-        return reject == null && rejectPrefixes == null && rejectGlobs == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the accept and reject are empty.
-     *
-     * @return true if there were no accept or reject criteria added.
-     */
     public boolean acceptAndRejectAreEmpty() {
-        return acceptIsEmpty() && rejectIsEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a string is specifically accepted and not rejected.
-     *
-     * @param str
-     *            The string to test.
-     * @return true if the requested string is <i>specifically</i> accepted and not rejected, i.e. will not return
-     *         true if the accept is empty, or if the string is rejected.
-     */
     public boolean isSpecificallyAcceptedAndNotRejected(final String str) {
-        return !acceptIsEmpty() && isAcceptedAndNotRejected(str);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a string is specifically accepted.
-     *
-     * @param str
-     *            The string to test.
-     * @return true if the requested string is <i>specifically</i> accepted, i.e. will not return true if the accept
-     *         is empty.
-     */
     public boolean isSpecificallyAccepted(final String str) {
-        return !acceptIsEmpty() && isAccepted(str);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Need to sort prefixes to ensure correct accept/reject evaluation (see Issue #167). */
     void sortPrefixes() {
-        if (acceptPrefixesSet != null) {
-            acceptPrefixes = new ArrayList<>(acceptPrefixesSet);
-        }
-        if (acceptPrefixes != null) {
-            CollectionUtils.sortIfNotEmpty(acceptPrefixes);
-        }
-        if (rejectPrefixes != null) {
-            CollectionUtils.sortIfNotEmpty(rejectPrefixes);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -714,46 +425,6 @@ public abstract class AcceptReject {
      */
     @Override
     public String toString() {
-        final StringBuilder buf = new StringBuilder();
-        if (accept != null) {
-            buf.append("accept: ");
-            quoteList(accept, buf);
-        }
-        if (acceptPrefixes != null) {
-            if (buf.length() > 0) {
-                buf.append("; ");
-            }
-            buf.append("acceptPrefixes: ");
-            quoteList(acceptPrefixes, buf);
-        }
-        if (acceptGlobs != null) {
-            if (buf.length() > 0) {
-                buf.append("; ");
-            }
-            buf.append("acceptGlobs: ");
-            quoteList(acceptGlobs, buf);
-        }
-        if (reject != null) {
-            if (buf.length() > 0) {
-                buf.append("; ");
-            }
-            buf.append("reject: ");
-            quoteList(reject, buf);
-        }
-        if (rejectPrefixes != null) {
-            if (buf.length() > 0) {
-                buf.append("; ");
-            }
-            buf.append("rejectPrefixes: ");
-            quoteList(rejectPrefixes, buf);
-        }
-        if (rejectGlobs != null) {
-            if (buf.length() > 0) {
-                buf.append("; ");
-            }
-            buf.append("rejectGlobs: ");
-            quoteList(rejectGlobs, buf);
-        }
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

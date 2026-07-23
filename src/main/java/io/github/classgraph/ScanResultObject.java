@@ -31,95 +31,51 @@ package io.github.classgraph;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.utils.LogNode;
 
 /**
  * A superclass of objects accessible from a {@link ScanResult} that are associated with a {@link ClassInfo} object.
  */
 abstract class ScanResultObject {
-    /** The scan result. */
+
+    /**
+     * The scan result.
+     */
     transient protected ScanResult scanResult;
 
-    /** The associated {@link ClassInfo} object. */
+    /**
+     * The associated {@link ClassInfo} object.
+     */
     private transient ClassInfo classInfo;
 
-    /** The class ref, once the class is loaded. */
+    /**
+     * The class ref, once the class is loaded.
+     */
     protected transient Class<?> classRef;
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Set ScanResult backreferences in info objects after scan has completed.
-     *
-     * @param scanResult
-     *            the scan result
-     */
     void setScanResult(final ScanResult scanResult) {
-        this.scanResult = scanResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get {@link ClassInfo} objects for any classes referenced by this object.
-     *
-     * @param log
-     *            the log
-     * @return the referenced class info.
-     */
     final Set<ClassInfo> findReferencedClassInfo(final LogNode log) {
-        final Set<ClassInfo> refdClassInfo = new LinkedHashSet<>();
-        if (scanResult != null) {
-            findReferencedClassInfo(scanResult.classNameToClassInfo, refdClassInfo, log);
-        }
-        return refdClassInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get {@link ClassInfo} objects for any classes referenced by this object.
-     *
-     * @param classNameToClassInfo
-     *            the map from class name to {@link ClassInfo}.
-     * @param refdClassInfo
-     *            the referenced class info
-     * @param log
-     *            the log
-     */
-    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo,
-            final Set<ClassInfo> refdClassInfo, final LogNode log) {
-        final ClassInfo ci = getClassInfo();
-        if (ci != null) {
-            refdClassInfo.add(ci);
-        }
+    protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo, final Set<ClassInfo> refdClassInfo, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * The name of the class (used by {@link #getClassInfo()} to fetch the {@link ClassInfo} object for the class).
-     * 
+     *
      * @return The class name.
      */
     protected abstract String getClassName();
 
-    /**
-     * Get the {@link ClassInfo} object for the referenced class, or null if the referenced class was not
-     * encountered during scanning (i.e. no ClassInfo object was created for the class during scanning). N.B. even
-     * if this method returns null, {@link #loadClass()} may be able to load the referenced class by name.
-     * 
-     * @return The {@link ClassInfo} object for the referenced class.
-     */
     ClassInfo getClassInfo() {
-        if (classInfo == null) {
-            if (scanResult == null) {
-                return null;
-            }
-            final String className = getClassName();
-            if (className == null) {
-                throw new IllegalArgumentException("Class name is not set");
-            }
-            classInfo = scanResult.getClassInfo(className);
-        }
-        return classInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -139,10 +95,10 @@ abstract class ScanResultObject {
             ci = classInfo;
         }
         if (ci != null) {
-            // Get class name from getClassInfo().getName() 
+            // Get class name from getClassInfo().getName()
             className = ci.getName();
         } else {
-            // Get class name from getClassName() 
+            // Get class name from getClassName()
             className = getClassName();
         }
         if (className == null) {
@@ -152,110 +108,23 @@ abstract class ScanResultObject {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Load the class named returned by {@link #getClassInfo()}, or if that returns null, the class named by
-     * {@link #getClassName()}. Returns a {@code Class<?>} reference for the class, cast to the requested superclass
-     * or interface type.
-     *
-     * @param <T>
-     *            the superclass or interface type
-     * @param superclassOrInterfaceType
-     *            The type to cast the resulting class reference to.
-     * @param ignoreExceptions
-     *            If true, ignore classloading exceptions and return null on failure.
-     * @return The {@code Class<?>} reference for the referenced class, or null if the class could not be loaded (or
-     *         casting failed) and ignoreExceptions is true.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded or cast, and ignoreExceptions was false.
-     */
     <T> Class<T> loadClass(final Class<T> superclassOrInterfaceType, final boolean ignoreExceptions) {
-        synchronized (this) {
-            // If class is not already loaded, try loading class
-            if (classRef == null) {
-                final String className = getClassInfoNameOrClassName();
-                try {
-                    classRef = scanResult != null
-                            ? scanResult.loadClass(className, superclassOrInterfaceType, ignoreExceptions)
-                            // Fallback, if scanResult is not set
-                            : Class.forName(className);
-                    if (classRef == null && !ignoreExceptions) {
-                        throw new IllegalArgumentException("Could not load class " + className);
-                    }
-                } catch (final Throwable t) {
-                    if (!ignoreExceptions) {
-                        throw new IllegalArgumentException("Could not load class " + className, t);
-                    }
-                }
-            }
-            @SuppressWarnings("unchecked")
-            final Class<T> classT = (Class<T>) classRef;
-            return classT;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the class named returned by {@link #getClassInfo()}, or if that returns null, the class named by
-     * {@link #getClassName()}. Returns a {@code Class<?>} reference for the class, cast to the requested superclass
-     * or interface type.
-     *
-     * @param <T>
-     *            the superclass or interface type
-     * @param superclassOrInterfaceType
-     *            The type to cast the resulting class reference to.
-     * @return The {@code Class<?>} reference for the referenced class, or null if the class could not be loaded (or
-     *         casting failed) and ignoreExceptions is true.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded or cast, and ignoreExceptions was false.
-     */
     <T> Class<T> loadClass(final Class<T> superclassOrInterfaceType) {
-        return loadClass(superclassOrInterfaceType, /* ignoreExceptions = */ false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the class named returned by {@link #getClassInfo()}, or if that returns null, the class named by
-     * {@link #getClassName()}. Returns a {@code Class<?>} reference for the class.
-     * 
-     * @param ignoreExceptions
-     *            If true, ignore classloading exceptions and return null on failure.
-     * @return The {@code Class<?>} reference for the referenced class, or null if the class could not be loaded and
-     *         ignoreExceptions is true.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded and ignoreExceptions was false.
-     */
     Class<?> loadClass(final boolean ignoreExceptions) {
-        if (classRef == null) {
-            final String className = getClassInfoNameOrClassName();
-            if (scanResult != null) {
-                classRef = scanResult.loadClass(className, ignoreExceptions);
-            } else {
-                // Fallback, if scanResult is not set
-                try {
-                    classRef = Class.forName(className);
-                } catch (final Throwable t) {
-                    if (!ignoreExceptions) {
-                        throw new IllegalArgumentException("Could not load class " + className, t);
-                    }
-                }
-            }
-        }
-        return classRef;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the class named returned by {@link #getClassInfo()}, or if that returns null, the class named by
-     * {@link #getClassName()}. Returns a {@code Class<?>} reference for the class.
-     * 
-     * @return The {@code Class<?>} reference for the referenced class.
-     * @throws IllegalArgumentException
-     *             if the class could not be loaded.
-     */
     Class<?> loadClass() {
-        return loadClass(/* ignoreExceptions = */ false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Render to string.
      *
@@ -266,41 +135,16 @@ abstract class ScanResultObject {
      */
     protected abstract void toString(final boolean useSimpleNames, StringBuilder buf);
 
-    /**
-     * Render to string, with simple names for classes if useSimpleNames is true.
-     *
-     * @param useSimpleNames
-     *            if true, use just the simple name of each class.
-     * @return the string representation.
-     */
     String toString(final boolean useSimpleNames) {
-        final StringBuilder buf = new StringBuilder();
-        toString(useSimpleNames, buf);
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Render to string, using only <a href=
-     * "https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()">simple
-     * names</a> for classes.
-     *
-     * @return the string representation, using simple names for classes.
-     */
     public String toStringWithSimpleNames() {
-        final StringBuilder buf = new StringBuilder();
-        toString(/* useSimpleNames = */ true, buf);
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Render to string.
-     *
-     * @return the string representation.
-     */
     @Override
     public String toString() {
-        final StringBuilder buf = new StringBuilder();
-        toString(/* useSimpleNames = */ false, buf);
-        return buf.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

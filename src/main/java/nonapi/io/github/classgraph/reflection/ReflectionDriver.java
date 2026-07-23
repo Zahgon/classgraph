@@ -40,22 +40,26 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.concurrency.SingletonMap;
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** Reflection driver */
+/**
+ * Reflection driver
+ */
 abstract class ReflectionDriver {
-    private final SingletonMap<Class<?>, ClassMemberCache, Exception> classToClassMemberCache //
-            = new SingletonMap<Class<?>, ClassMemberCache, Exception>() {
-                @Override
-                public ClassMemberCache newInstance(final Class<?> cls, final LogNode log)
-                        throws Exception, InterruptedException {
-                    return new ClassMemberCache(cls);
-                }
-            };
+
+    private final //
+    SingletonMap<Class<?>, ClassMemberCache, Exception> //
+    classToClassMemberCache = new SingletonMap<Class<?>, ClassMemberCache, Exception>() {
+
+        @Override
+        public ClassMemberCache newInstance(final Class<?> cls, final LogNode log) throws Exception, InterruptedException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     private static Method isAccessibleMethod;
+
     private static Method canAccessMethod;
 
     static {
@@ -74,9 +78,13 @@ abstract class ReflectionDriver {
         }
     }
 
-    /** Caches class members. */
+    /**
+     * Caches class members.
+     */
     public class ClassMemberCache {
+
         private final Map<String, List<Method>> methodNameToMethods = new HashMap<>();
+
         private final Map<String, Field> fieldNameToField = new HashMap<>();
 
         private ClassMemberCache(final Class<?> cls) throws Exception {
@@ -132,7 +140,7 @@ abstract class ReflectionDriver {
         }
 
         private void cacheField(final Field field) {
-            // Only put a field name to field mapping if it is absent, so that subclasses mask fields 
+            // Only put a field name to field mapping if it is absent, so that subclasses mask fields
             // of the same name in superclasses
             if (!fieldNameToField.containsKey(field.getName())) {
                 fieldNameToField.put(field.getName(), field);
@@ -246,192 +254,41 @@ abstract class ReflectionDriver {
 
     /**
      * Make a field or method accessible.
-     * 
+     *
      * @param instance
      *            the object instance, or null if static.
      * @param fieldOrMethod
      *            the field or method.
-     * 
+     *
      * @return true if successful.
      */
     abstract boolean makeAccessible(final Object instance, final AccessibleObject fieldOrMethod);
 
-    /**
-     * Check whether a field or method is accessible.
-     * 
-     * <p>
-     * N.B. this is overridden in Narcissus driver to just return true, since everything is accessible to JNI.
-     * 
-     * @param instance
-     *            the object instance, or null if static.
-     * @param fieldOrMethod
-     *            the field or method.
-     * 
-     * @return true if accessible.
-     */
     boolean isAccessible(final Object instance, final AccessibleObject fieldOrMethod) {
-        if (canAccessMethod != null) {
-            // JDK 9+: use canAccess
-            try {
-                return (Boolean) canAccessMethod.invoke(fieldOrMethod, instance);
-            } catch (final Throwable e) {
-                // Ignore
-            }
-        }
-        if (isAccessibleMethod != null) {
-            // JDK 7/8: use isAccessible (deprecated in JDK 9+)
-            try {
-                return (Boolean) isAccessibleMethod.invoke(fieldOrMethod);
-            } catch (final Throwable e) {
-                // Ignore
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the field of the class that has a given field name.
-     * 
-     * @param cls
-     *            the class.
-     * @param obj
-     *            the object instance, or null for a static field.
-     * @param fieldName
-     *            The name of the field.
-     * @return The {@link Field} object for the requested field name, or null if no such field was found in the
-     *         class.
-     * @throws Exception
-     *             if the field could not be found
-     */
     protected Field findField(final Class<?> cls, final Object obj, final String fieldName) throws Exception {
-        final Field field = classToClassMemberCache.get(cls, /* log = */ null).fieldNameToField.get(fieldName);
-        if (field != null) {
-            if (!isAccessible(obj, field)) {
-                // If field was found but is not accessible, try making it accessible and then returning it
-                // (may result in a reflective access warning on stderr)
-                makeAccessible(obj, field);
-            }
-            return field;
-        }
-        throw new NoSuchFieldException("Could not find field " + cls.getName() + "." + fieldName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the static field of the class that has a given field name.
-     * 
-     * @param cls
-     *            the class.
-     * @param fieldName
-     *            The name of the field.
-     * @return The {@link Field} object for the requested field name, or null if no such field was found in the
-     *         class.
-     * @throws Exception
-     *             if the field could not be found
-     */
     protected Field findStaticField(final Class<?> cls, final String fieldName) throws Exception {
-        return findField(cls, null, fieldName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the non-static field of the class that has a given field name.
-     * 
-     * @param obj
-     *            the object instance, or null for a static field.
-     * @param fieldName
-     *            The name of the field.
-     * @return The {@link Field} object for the requested field name, or null if no such field was found in the
-     *         class.
-     * @throws Exception
-     *             if the field could not be found
-     */
     protected Field findInstanceField(final Object obj, final String fieldName) throws Exception {
-        if (obj == null) {
-            throw new IllegalArgumentException("obj cannot be null");
-        }
-        return findField(obj.getClass(), obj, fieldName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a method by name and parameter types.
-     * 
-     * @param cls
-     *            the class.
-     * @param obj
-     *            the object instance, or null for a static method.
-     * @param methodName
-     *            The name of the method.
-     * @param paramTypes
-     *            The types of the parameters of the method. For primitive-typed parameters, use e.g. Integer.TYPE.
-     * @return The {@link Method} object for the matching method, or null if no such method was found in the class.
-     * @throws Exception
-     *             if the method could not be found.
-     */
-    protected Method findMethod(final Class<?> cls, final Object obj, final String methodName,
-            final Class<?>... paramTypes) throws Exception {
-        final List<Method> methodsForName = classToClassMemberCache.get(cls, null).methodNameToMethods
-                .get(methodName);
-        if (methodsForName != null) {
-            // Return the first method that matches the signature that is already accessible
-            boolean found = false;
-            for (final Method method : methodsForName) {
-                if (Arrays.equals(method.getParameterTypes(), paramTypes)) {
-                    found = true;
-                    if (isAccessible(obj, method)) {
-                        return method;
-                    }
-                }
-            }
-            // If method was found but is not accessible, try making it accessible and then returning it
-            // (may result in a reflective access warning on stderr)
-            if (found) {
-                for (final Method method : methodsForName) {
-                    if (Arrays.equals(method.getParameterTypes(), paramTypes) && makeAccessible(obj, method)) {
-                        return method;
-                    }
-                }
-            }
-            throw new NoSuchMethodException(
-                    "Could not make method accessible: " + cls.getName() + "." + methodName);
-        }
-        throw new NoSuchMethodException("Could not find method " + cls.getName() + "." + methodName);
+    protected Method findMethod(final Class<?> cls, final Object obj, final String methodName, final Class<?>... paramTypes) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a static method by name and parameter types.
-     * 
-     * @param cls
-     *            the class.
-     * @param methodName
-     *            The name of the method.
-     * @param paramTypes
-     *            The types of the parameters of the method. For primitive-typed parameters, use e.g. Integer.TYPE.
-     * @return The {@link Method} object for the matching method, or null if no such method was found in the class.
-     * @throws Exception
-     *             if the method could not be found.
-     */
-    protected Method findStaticMethod(final Class<?> cls, final String methodName, final Class<?>... paramTypes)
-            throws Exception {
-        return findMethod(cls, null, methodName, paramTypes);
+    protected Method findStaticMethod(final Class<?> cls, final String methodName, final Class<?>... paramTypes) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a non-static method by name and parameter types.
-     * 
-     * @param obj
-     *            the object instance, or null for a static method.
-     * @param methodName
-     *            The name of the method.
-     * @param paramTypes
-     *            The types of the parameters of the method. For primitive-typed parameters, use e.g. Integer.TYPE.
-     * @return The {@link Method} object for the matching method, or null if no such method was found in the class.
-     * @throws Exception
-     *             if the method could not be found.
-     */
-    protected Method findInstanceMethod(final Object obj, final String methodName, final Class<?>... paramTypes)
-            throws Exception {
-        if (obj == null) {
-            throw new IllegalArgumentException("obj cannot be null");
-        }
-        return findMethod(obj.getClass(), obj, methodName, paramTypes);
+    protected Method findInstanceMethod(final Object obj, final String methodName, final Class<?>... paramTypes) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

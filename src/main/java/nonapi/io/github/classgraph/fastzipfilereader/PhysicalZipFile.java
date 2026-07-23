@@ -34,7 +34,6 @@ import java.io.InputStream;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.Objects;
-
 import nonapi.io.github.classgraph.fileslice.ArraySlice;
 import nonapi.io.github.classgraph.fileslice.FileSlice;
 import nonapi.io.github.classgraph.fileslice.PathSlice;
@@ -43,24 +42,39 @@ import nonapi.io.github.classgraph.utils.FastPathResolver;
 import nonapi.io.github.classgraph.utils.FileUtils;
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** A physical zipfile, which is mmap'd using a {@link FileChannel}. */
+/**
+ * A physical zipfile, which is mmap'd using a {@link FileChannel}.
+ */
 class PhysicalZipFile {
-    /** The {@link Path} backing this {@link PhysicalZipFile}, if any. */
+
+    /**
+     * The {@link Path} backing this {@link PhysicalZipFile}, if any.
+     */
     private Path path;
 
-    /** The {@link File} backing this {@link PhysicalZipFile}, if any. */
+    /**
+     * The {@link File} backing this {@link PhysicalZipFile}, if any.
+     */
     private File file;
 
-    /** The path to the zipfile. */
+    /**
+     * The path to the zipfile.
+     */
     private final String pathStr;
 
-    /** The {@link Slice} for the zipfile. */
+    /**
+     * The {@link Slice} for the zipfile.
+     */
     Slice slice;
 
-    /** The nested jar handler. */
+    /**
+     * The nested jar handler.
+     */
     NestedJarHandler nestedJarHandler;
 
-    /** The cached hashCode. */
+    /**
+     * The cached hashCode.
+     */
     private int hashCode;
 
     /**
@@ -75,8 +89,7 @@ class PhysicalZipFile {
      * @throws IOException
      *             if an I/O exception occurs.
      */
-    PhysicalZipFile(final File file, final NestedJarHandler nestedJarHandler, final LogNode log)
-            throws IOException {
+    PhysicalZipFile(final File file, final NestedJarHandler nestedJarHandler, final LogNode log) throws IOException {
         this.nestedJarHandler = nestedJarHandler;
         this.file = file;
         this.pathStr = FastPathResolver.resolve(FileUtils.currDirPath(), file.getPath());
@@ -95,8 +108,7 @@ class PhysicalZipFile {
      * @throws IOException
      *             if an I/O exception occurs.
      */
-    PhysicalZipFile(final Path path, final NestedJarHandler nestedJarHandler, final LogNode log)
-            throws IOException {
+    PhysicalZipFile(final Path path, final NestedJarHandler nestedJarHandler, final LogNode log) throws IOException {
         this.nestedJarHandler = nestedJarHandler;
         this.path = path;
         this.pathStr = FastPathResolver.resolve(FileUtils.currDirPath(), path.toString());
@@ -117,13 +129,13 @@ class PhysicalZipFile {
      * @throws IOException
      *             if an I/O exception occurs.
      */
-    PhysicalZipFile(final byte[] arr, final File outermostFile, final String pathStr,
-            final NestedJarHandler nestedJarHandler) throws IOException {
+    PhysicalZipFile(final byte[] arr, final File outermostFile, final String pathStr, final NestedJarHandler nestedJarHandler) throws IOException {
         this.nestedJarHandler = nestedJarHandler;
         this.file = outermostFile;
         this.pathStr = pathStr;
-        this.slice = new ArraySlice(arr, /* isDeflatedZipEntry = */ false, /* inflatedSizeHint = */ 0L,
-                nestedJarHandler);
+        this.slice = new ArraySlice(arr, /* isDeflatedZipEntry = */
+        false, /* inflatedSizeHint = */
+        0L, nestedJarHandler);
     }
 
     /**
@@ -144,56 +156,30 @@ class PhysicalZipFile {
      * @throws IOException
      *             if an I/O exception occurs.
      */
-    PhysicalZipFile(final InputStream inputStream, final long inputStreamLengthHint, final String pathStr,
-            final NestedJarHandler nestedJarHandler, final LogNode log) throws IOException {
+    PhysicalZipFile(final InputStream inputStream, final long inputStreamLengthHint, final String pathStr, final NestedJarHandler nestedJarHandler, final LogNode log) throws IOException {
         this.nestedJarHandler = nestedJarHandler;
         this.pathStr = pathStr;
         // Try downloading the InputStream to a byte array. If this succeeds, this will result in an ArraySlice.
         // If it fails, the InputStream will be spilled to disk, resulting in a FileSlice.
-        this.slice = nestedJarHandler.readAllBytesWithSpilloverToDisk(inputStream, /* tempFileBaseName = */ pathStr,
-                inputStreamLengthHint, log);
+        this.slice = nestedJarHandler.readAllBytesWithSpilloverToDisk(inputStream, /* tempFileBaseName = */
+        pathStr, inputStreamLengthHint, log);
         this.file = this.slice instanceof FileSlice ? ((FileSlice) this.slice).file : null;
     }
 
-    /**
-     * Get the {@link Path} for the outermost jar file of this PhysicalZipFile.
-     *
-     * @return the {@link Path} for the outermost jar file of this PhysicalZipFile, or null if this file was
-     *         downloaded from a URL directly to RAM, or is backed by a {@link File}.
-     */
     public Path getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link File} for the outermost jar file of this PhysicalZipFile.
-     *
-     * @return the {@link File} for the outermost jar file of this PhysicalZipFile, or null if this file was
-     *         downloaded from a URL directly to RAM, or is backed by a {@link Path}.
-     */
     public File getFile() {
-        return file;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the path for this PhysicalZipFile, which is the file path, if it is file-backed, or a compound nested jar
-     * path, if it is memory-backed.
-     *
-     * @return the path for this PhysicalZipFile, which is the file path, if it is file-backed, or a compound nested
-     *         jar path, if it is memory-backed.
-     */
     public String getPathStr() {
-        return pathStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the length of the mapped file, or the initial remaining bytes in the wrapped ByteBuffer if a buffer was
-     * wrapped.
-     *
-     * @return the length of the mapped file
-     */
     public long length() {
-        return slice.sliceLength;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -201,13 +187,7 @@ class PhysicalZipFile {
      */
     @Override
     public int hashCode() {
-        if (hashCode == 0) {
-            hashCode = (file == null ? 0 : file.hashCode());
-            if (hashCode == 0) {
-                hashCode = 1;
-            }
-        }
-        return hashCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -215,13 +195,7 @@ class PhysicalZipFile {
      */
     @Override
     public boolean equals(final Object o) {
-        if (o == this) {
-            return true;
-        } else if (!(o instanceof PhysicalZipFile)) {
-            return false;
-        }
-        final PhysicalZipFile other = (PhysicalZipFile) o;
-        return Objects.equals(file, other.file);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -229,6 +203,6 @@ class PhysicalZipFile {
      */
     @Override
     public String toString() {
-        return pathStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -36,62 +36,51 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-
 import io.github.classgraph.ModuleRef;
 import nonapi.io.github.classgraph.reflection.ReflectionUtils;
 import nonapi.io.github.classgraph.scanspec.ScanSpec;
 import nonapi.io.github.classgraph.utils.CollectionUtils;
 import nonapi.io.github.classgraph.utils.LogNode;
 
-/** A class to find the visible modules. */
+/**
+ * A class to find the visible modules.
+ */
 public class ModuleFinder {
-    /** The system module refs. */
+
+    /**
+     * The system module refs.
+     */
     private List<ModuleRef> systemModuleRefs;
 
-    /** The non system module refs. */
+    /**
+     * The non system module refs.
+     */
     private List<ModuleRef> nonSystemModuleRefs;
 
-    /** If true, must forcibly scan {@code java.class.path}, since there was an anonymous module layer. */
+    /**
+     * If true, must forcibly scan {@code java.class.path}, since there was an anonymous module layer.
+     */
     private boolean forceScanJavaClassPath;
 
     private final ReflectionUtils reflectionUtils;
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Get the system modules as {@link ModuleRef} wrappers.
-     *
-     * @return The system modules as {@link ModuleRef} wrappers, or null if no modules were found (e.g. on JDK 7 or
-     *         8).
-     */
     public List<ModuleRef> getSystemModuleRefs() {
-        return systemModuleRefs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the non-system modules as {@link ModuleRef} wrappers.
-     *
-     * @return The non-system modules as {@link ModuleRef} wrappers, or null if no modules were found (e.g. on JDK 7
-     *         or 8).
-     */
     public List<ModuleRef> getNonSystemModuleRefs() {
-        return nonSystemModuleRefs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Force scan java class path.
-     *
-     * @return If true, must forcibly scan {@code java.class.path}, since there was an anonymous module layer.
-     */
     public boolean forceScanJavaClassPath() {
-        return forceScanJavaClassPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * Recursively find the topological sort order of ancestral layers.
-     * 
+     *
      * <p>
      * (The JDK (as of 10.0.0.1) uses a broken (non-topological) DFS ordering for layer resolution in
      * ModuleLayer#layers() and Configuration#configurations() but when I reported this bug on the Jigsaw mailing
@@ -106,14 +95,16 @@ public class ModuleFinder {
      * @param layerOrderOut
      *            the layer order
      */
-    private void findLayerOrder(final Object /* ModuleLayer */ layer,
-            final Set<Object> /* Set<ModuleLayer> */ layerVisited,
-            final Set<Object> /* Set<ModuleLayer> */ parentLayers,
-            final Deque<Object> /* Deque<ModuleLayer> */ layerOrderOut) {
+    private void findLayerOrder(final Object /* ModuleLayer */
+    layer, final Set<Object> /* Set<ModuleLayer> */
+    layerVisited, final Set<Object> /* Set<ModuleLayer> */
+    parentLayers, final Deque<Object> /* Deque<ModuleLayer> */
+    layerOrderOut) {
         if (layerVisited.add(layer)) {
             @SuppressWarnings("unchecked")
-            final List<Object> /* List<ModuleLayer> */ parents = (List<Object>) reflectionUtils
-                    .invokeMethod(/* throwException = */ true, layer, "parents");
+            final List<Object> /* List<ModuleLayer> */
+            parents = (List<Object>) reflectionUtils.invokeMethod(/* throwException = */
+            true, layer, "parents");
             if (parents != null) {
                 parentLayers.addAll(parents);
                 for (final Object parent : parents) {
@@ -135,30 +126,32 @@ public class ModuleFinder {
      *            the log
      * @return the list
      */
-    private List<ModuleRef> findModuleRefs(final LinkedHashSet<Object> layers, final ScanSpec scanSpec,
-            final LogNode log) {
+    private List<ModuleRef> findModuleRefs(final LinkedHashSet<Object> layers, final ScanSpec scanSpec, final LogNode log) {
         if (layers.isEmpty()) {
             return Collections.emptyList();
         }
-
         // Traverse the layer DAG to find the layer resolution order
-        final Deque<Object> /* Deque<ModuleLayer> */ layerOrder = new ArrayDeque<>();
-        final Set<Object> /* Set<ModuleLayer */ parentLayers = new HashSet<>();
+        final Deque<Object> /* Deque<ModuleLayer> */
+        layerOrder = new ArrayDeque<>();
+        final Set<Object> /* Set<ModuleLayer */
+        parentLayers = new HashSet<>();
         for (final Object layer : layers) {
             if (layer != null) {
-                findLayerOrder(layer, /* layerVisited = */ new HashSet<>(), parentLayers, layerOrder);
+                findLayerOrder(layer, /* layerVisited = */
+                new HashSet<>(), parentLayers, layerOrder);
             }
         }
         if (scanSpec.addedModuleLayers != null) {
             for (final Object layer : scanSpec.addedModuleLayers) {
                 if (layer != null) {
-                    findLayerOrder(layer, /* layerVisited = */ new HashSet<>(), parentLayers, layerOrder);
+                    findLayerOrder(layer, /* layerVisited = */
+                    new HashSet<>(), parentLayers, layerOrder);
                 }
             }
         }
-
         // Remove parent layers from layer order if scanSpec.ignoreParentModuleLayers is true
-        List<Object> /* List<ModuleLayer> */ layerOrderFinal;
+        List<Object> /* List<ModuleLayer> */
+        layerOrderFinal;
         if (scanSpec.ignoreParentModuleLayers) {
             layerOrderFinal = new ArrayList<>();
             for (final Object layer : layerOrder) {
@@ -169,23 +162,28 @@ public class ModuleFinder {
         } else {
             layerOrderFinal = new ArrayList<>(layerOrder);
         }
-
         // Find modules in the ordered layers
-        final Set<Object> /* Set<ModuleReference> */ addedModules = new HashSet<>();
+        final Set<Object> /* Set<ModuleReference> */
+        addedModules = new HashSet<>();
         final LinkedHashSet<ModuleRef> moduleRefOrder = new LinkedHashSet<>();
-        for (final Object /* ModuleLayer */ layer : layerOrderFinal) {
-            final Object /* Configuration */ configuration = reflectionUtils
-                    .invokeMethod(/* throwException = */ true, layer, "configuration");
+        for (final Object /* ModuleLayer */
+        layer : layerOrderFinal) {
+            final Object /* Configuration */
+            configuration = reflectionUtils.invokeMethod(/* throwException = */
+            true, layer, "configuration");
             if (configuration != null) {
                 // Get ModuleReferences from layer configuration
                 @SuppressWarnings("unchecked")
-                final Set<Object> /* Set<ResolvedModule> */ modules = (Set<Object>) reflectionUtils
-                        .invokeMethod(/* throwException = */ true, configuration, "modules");
+                final Set<Object> /* Set<ResolvedModule> */
+                modules = (Set<Object>) reflectionUtils.invokeMethod(/* throwException = */
+                true, configuration, "modules");
                 if (modules != null) {
                     final List<ModuleRef> modulesInLayer = new ArrayList<>();
-                    for (final Object /* ResolvedModule */ module : modules) {
-                        final Object /* ModuleReference */ moduleReference = reflectionUtils
-                                .invokeMethod(/* throwException = */ true, module, "reference");
+                    for (final Object /* ResolvedModule */
+                    module : modules) {
+                        final Object /* ModuleReference */
+                        moduleReference = reflectionUtils.invokeMethod(/* throwException = */
+                        true, module, "reference");
                         if (moduleReference != null && addedModules.add(moduleReference)) {
                             try {
                                 modulesInLayer.add(new ModuleRef(moduleReference, layer, reflectionUtils));
@@ -218,21 +216,22 @@ public class ModuleFinder {
      *            the log
      * @return the list
      */
-    private List<ModuleRef> findModuleRefsFromCallstack(final Class<?>[] callStack, final ScanSpec scanSpec,
-            final boolean scanNonSystemModules, final LogNode log) {
+    private List<ModuleRef> findModuleRefsFromCallstack(final Class<?>[] callStack, final ScanSpec scanSpec, final boolean scanNonSystemModules, final LogNode log) {
         final LinkedHashSet<Object> layers = new LinkedHashSet<>();
         if (callStack != null) {
             for (final Class<?> stackFrameClass : callStack) {
-                final Object /* Module */ module = reflectionUtils.invokeMethod(/* throwException = */ false,
-                        stackFrameClass, "getModule");
+                final Object /* Module */
+                module = reflectionUtils.invokeMethod(/* throwException = */
+                false, stackFrameClass, "getModule");
                 if (module != null) {
-                    final Object /* ModuleLayer */ layer = reflectionUtils.invokeMethod(/* throwException = */ true,
-                            module, "getLayer");
+                    final Object /* ModuleLayer */
+                    layer = reflectionUtils.invokeMethod(/* throwException = */
+                    true, module, "getLayer");
                     if (layer != null) {
                         layers.add(layer);
                     } else if (scanNonSystemModules) {
                         // getLayer() returns null for unnamed modules -- still add null to list if it is returned,
-                        // so we can get classes from java.class.path 
+                        // so we can get classes from java.class.path
                         forceScanJavaClassPath = true;
                     }
                 }
@@ -246,8 +245,9 @@ public class ModuleFinder {
             // Ignored
         }
         if (moduleLayerClass != null) {
-            final Object /* ModuleLayer */ bootLayer = reflectionUtils
-                    .invokeStaticMethod(/* throwException = */ false, moduleLayerClass, "boot");
+            final Object /* ModuleLayer */
+            bootLayer = reflectionUtils.invokeStaticMethod(/* throwException = */
+            false, moduleLayerClass, "boot");
             if (bootLayer != null) {
                 layers.add(bootLayer);
             } else if (scanNonSystemModules) {
@@ -261,7 +261,6 @@ public class ModuleFinder {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /**
      * A class to find the visible modules.
      *
@@ -276,10 +275,8 @@ public class ModuleFinder {
      * @param log
      *            The log.
      */
-    public ModuleFinder(final Class<?>[] callStack, final ScanSpec scanSpec, final boolean scanNonSystemModules,
-            final boolean scanSystemModules, final ReflectionUtils reflectionUtils, final LogNode log) {
+    public ModuleFinder(final Class<?>[] callStack, final ScanSpec scanSpec, final boolean scanNonSystemModules, final boolean scanSystemModules, final ReflectionUtils reflectionUtils, final LogNode log) {
         this.reflectionUtils = reflectionUtils;
-
         // Get the module resolution order
         List<ModuleRef> allModuleRefsList = null;
         if (scanSpec.overrideModuleLayers == null) {

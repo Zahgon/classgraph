@@ -34,27 +34,40 @@ import nonapi.io.github.classgraph.json.JSONUtils;
  * A generic PEG parser.
  */
 public class Parser {
-    /** The string being parsed. */
+
+    /**
+     * The string being parsed.
+     */
     private final String string;
 
-    /** The current position. */
+    /**
+     * The current position.
+     */
     private int position;
 
-    /** The token buffer. */
+    /**
+     * The token buffer.
+     */
     private final StringBuilder token = new StringBuilder();
 
-    /** Extra parsing state. */
+    /**
+     * Extra parsing state.
+     */
     private Object state;
 
-    /** How much context to show before the current position. */
+    /**
+     * How much context to show before the current position.
+     */
     private static final int SHOW_BEFORE = 80;
 
-    /** How much context to show after the current position. */
+    /**
+     * How much context to show after the current position.
+     */
     private static final int SHOW_AFTER = 80;
 
     /**
      * Construct a parser.
-     * 
+     *
      * @param string
      *            The string to parse.
      * @throws ParseException
@@ -67,233 +80,80 @@ public class Parser {
         this.string = string;
     }
 
-    /**
-     * Get the parsing context as a string, for debugging.
-     *
-     * @return A string showing parsing context, for debugging.
-     */
     public String getPositionInfo() {
-        final int showStart = Math.max(0, position - SHOW_BEFORE);
-        final int showEnd = Math.min(string.length(), position + SHOW_AFTER);
-        return "before: \"" + JSONUtils.escapeJSONString(string.substring(showStart, position)) + "\"; after: \""
-                + JSONUtils.escapeJSONString(string.substring(position, showEnd)) + "\"; position: " + position
-                + "; token: \"" + token + "\"";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the "state object" from the parser (can be used to parse state between parser functions).
-     * 
-     * @param state
-     *            The state object.
-     * @return The old value of the state object.
-     */
     public Object setState(final Object state) {
-        final Object oldState = this.state;
-        this.state = state;
-        return oldState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the "state object" from the parser (can be used to parse state between parser functions).
-     * 
-     * @return The current value of the state object.
-     */
     public Object getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the next character.
-     * 
-     * @return The next character.
-     * @throws ParseException
-     *             If there were no more characters in the string.
-     */
     public char getc() throws ParseException {
-        if (position >= string.length()) {
-            throw new ParseException(this, "Ran out of input while parsing");
-        }
-        return string.charAt(position++);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Expect the next character.
-     * 
-     * @param expectedChar
-     *            The expected character.
-     * @throws ParseException
-     *             If the next character was not the expected character.
-     */
     public void expect(final char expectedChar) throws ParseException {
-        final int next = getc();
-        if (next != expectedChar) {
-            throw new ParseException(this, "Expected '" + expectedChar + "'; got '" + (char) next + "'");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Peek at the next character without reading it.
-     *
-     * @return The next character, or '\0' if at the end of the string.
-     */
     public char peek() {
-        return position == string.length() ? '\0' : string.charAt(position);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the next character, throwing a {@link ParseException} if the next character is not the expected
-     * character.
-     * 
-     * @param expectedChar
-     *            The expected next character.
-     * @throws ParseException
-     *             If the next character is not the expected next character.
-     */
     public void peekExpect(final char expectedChar) throws ParseException {
-        if (position == string.length()) {
-            throw new ParseException(this, "Expected '" + expectedChar + "'; reached end of string");
-        }
-        final char next = string.charAt(position);
-        if (next != expectedChar) {
-            throw new ParseException(this, "Expected '" + expectedChar + "'; got '" + next + "'");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Peek operator that can look ahead several characters.
-     * 
-     * @param strMatch
-     *            The string to compare, starting at the current position, as a "peek" operation.
-     * @return True if the strMatch matches a substring of the remaining string starting at the current position.
-     */
     public boolean peekMatches(final String strMatch) {
-        return string.regionMatches(position, strMatch, 0, strMatch.length());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Advance one character without returning the value of the character.
-     */
     public void next() {
-        position++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Advance numChars character positions.
-     * 
-     * @param numChars
-     *            The number of character positions to advance.
-     * @throws IllegalArgumentException
-     *             If there are insufficient characters remaining in the string.
-     */
     public void advance(final int numChars) {
-        if (position + numChars >= string.length()) {
-            throw new IllegalArgumentException("Invalid skip distance");
-        }
-        position += numChars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check to see if there are more characters to parse.
-     *
-     * @return true if the input has not all been consumed.
-     */
     public boolean hasMore() {
-        return position < string.length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current position.
-     *
-     * @return the current position.
-     */
     public int getPosition() {
-        return position;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the position of the parser within the string.
-     * 
-     * @param position
-     *            The position to move to.
-     * @throws IllegalArgumentException
-     *             If the position is out of range.
-     */
     public void setPosition(final int position) {
-        if (position < 0 || position >= string.length()) {
-            throw new IllegalArgumentException("Invalid position");
-        }
-        this.position = position;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return a subsequence of the input string.
-     * 
-     * @param startPosition
-     *            The start position.
-     * @param endPosition
-     *            The end position.
-     * @return The subsequence.
-     */
     public CharSequence getSubsequence(final int startPosition, final int endPosition) {
-        return string.subSequence(startPosition, endPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return a substring of the input string.
-     * 
-     * @param startPosition
-     *            The start position.
-     * @param endPosition
-     *            The end position.
-     * @return The substring.
-     */
     public String getSubstring(final int startPosition, final int endPosition) {
-        return string.substring(startPosition, endPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Append the given string to the token buffer.
-     * 
-     * @param str
-     *            The string to append.
-     */
     public void appendToToken(final String str) {
-        token.append(str);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Append the given character to the token buffer.
-     * 
-     * @param c
-     *            The character to append.
-     */
     public void appendToToken(final char c) {
-        token.append(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Skip whitespace starting at the current position.
-     */
     public void skipWhitespace() {
-        while (position < string.length()) {
-            final char c = string.charAt(position);
-            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') {
-                position++;
-            } else {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current token, and reset the token to empty.
-     * 
-     * @return The current token. Resets the current token to empty.
-     */
     public String currToken() {
-        final String tok = token.toString();
-        token.setLength(0);
-        return tok;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -301,6 +161,6 @@ public class Parser {
      */
     @Override
     public String toString() {
-        return getPositionInfo();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

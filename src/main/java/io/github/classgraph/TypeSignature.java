@@ -32,7 +32,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import io.github.classgraph.Classfile.TypePathNode;
 import nonapi.io.github.classgraph.types.ParseException;
 import nonapi.io.github.classgraph.types.Parser;
@@ -44,113 +43,47 @@ import nonapi.io.github.classgraph.utils.LogNode;
  * {@link BaseTypeSignature}.
  */
 public abstract class TypeSignature extends HierarchicalTypeSignature {
-    /** Constructor. */
+
+    /**
+     * Constructor.
+     */
     protected TypeSignature() {
         // Empty
     }
 
-    /**
-     * Get the names of any classes referenced in the type signature.
-     *
-     * @param refdClassNames
-     *            the referenced class names.
-     */
     protected void findReferencedClassNames(final Set<String> refdClassNames) {
-        final String className = getClassName();
-        if (className != null && !className.isEmpty()) {
-            refdClassNames.add(getClassName());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get {@link ClassInfo} objects for any classes referenced in the type signature.
-     *
-     * @param classNameToClassInfo
-     *            the map from class name to {@link ClassInfo}.
-     * @param refdClassInfo
-     *            the referenced class info.
-     */
     @Override
-    final protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo,
-            final Set<ClassInfo> refdClassInfo, final LogNode log) {
-        final Set<String> refdClassNames = new HashSet<>();
-        findReferencedClassNames(refdClassNames);
-        for (final String refdClassName : refdClassNames) {
-            final ClassInfo classInfo = ClassInfo.getOrCreateClassInfo(refdClassName, classNameToClassInfo);
-            classInfo.scanResult = scanResult;
-            refdClassInfo.add(classInfo);
-        }
+    final protected void findReferencedClassInfo(final Map<String, ClassInfo> classNameToClassInfo, final Set<ClassInfo> refdClassInfo, final LogNode log) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a list of {@link AnnotationInfo} objects for any type annotations on this type, or null if none.
-     * 
-     * @return a list of {@link AnnotationInfo} objects for any type annotations on this type, or null if none.
-     */
     public AnnotationInfoList getTypeAnnotationInfo() {
-        return typeAnnotationInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Compare base types, ignoring generic type parameters.
-     * 
+     *
      * @param other
      *            the other {@link TypeSignature} to compare to.
      * @return True if the two {@link TypeSignature} objects are equal, ignoring type parameters.
      */
     public abstract boolean equalsIgnoringTypeParams(final TypeSignature other);
 
-    /**
-     * Parse a type signature.
-     * 
-     * @param parser
-     *            The parser
-     * @param definingClass
-     *            The class containing the type descriptor.
-     * @return The parsed type descriptor or type signature.
-     * @throws ParseException
-     *             If the type signature could not be parsed.
-     */
     static TypeSignature parse(final Parser parser, final String definingClass) throws ParseException {
-        final ReferenceTypeSignature referenceTypeSignature = ReferenceTypeSignature
-                .parseReferenceTypeSignature(parser, definingClass);
-        if (referenceTypeSignature != null) {
-            return referenceTypeSignature;
-        }
-        final BaseTypeSignature baseTypeSignature = BaseTypeSignature.parse(parser);
-        if (baseTypeSignature != null) {
-            return baseTypeSignature;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parse a type signature.
-     * 
-     * @param typeDescriptor
-     *            The type descriptor or type signature to parse.
-     * @param definingClass
-     *            The class containing the type descriptor.
-     * @return The parsed type descriptor or type signature.
-     * @throws ParseException
-     *             If the type signature could not be parsed.
-     */
     static TypeSignature parse(final String typeDescriptor, final String definingClass) throws ParseException {
-        final Parser parser = new Parser(typeDescriptor);
-        TypeSignature typeSignature;
-        typeSignature = parse(parser, definingClass);
-        if (typeSignature == null) {
-            throw new ParseException(parser, "Could not parse type signature");
-        }
-        if (parser.hasMore()) {
-            throw new ParseException(parser, "Extra characters at end of type descriptor");
-        }
-        return typeSignature;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Add a type annotation to this type.
-     * 
+     *
      * @param typePath
      *            The type path.
      * @param annotationInfo

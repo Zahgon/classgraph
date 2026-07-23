@@ -60,7 +60,6 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.LinkedTransferQueue;
 import java.util.concurrent.TransferQueue;
-
 import nonapi.io.github.classgraph.reflection.ReflectionUtils;
 
 /**
@@ -69,25 +68,37 @@ import nonapi.io.github.classgraph.reflection.ReflectionUtils;
  */
 class ClassFieldCache {
 
-    /** The map from class ref to class fields. */
+    /**
+     * The map from class ref to class fields.
+     */
     private final Map<Class<?>, ClassFields> classToClassFields = new HashMap<>();
 
-    /** Whether or not to resolve types. */
+    /**
+     * Whether or not to resolve types.
+     */
     private final boolean resolveTypes;
 
-    /** Whether or not to serialize public fields. */
+    /**
+     * Whether or not to serialize public fields.
+     */
     private final boolean onlySerializePublicFields;
 
-    /** The default constructor for each concrete type. */
+    /**
+     * The default constructor for each concrete type.
+     */
     // TODO: replace these with constructor MethodHandles for speed
     // TODO: (although MethodHandles are disabled for now, due to Animal Sniffer bug):
     // https://github.com/mojohaus/animal-sniffer/issues/67
     private final Map<Class<?>, Constructor<?>> defaultConstructorForConcreteType = new HashMap<>();
 
-    /** The constructor with size hint for each concrete type. */
+    /**
+     * The constructor with size hint for each concrete type.
+     */
     private final Map<Class<?>, Constructor<?>> constructorForConcreteTypeWithSizeHint = new HashMap<>();
 
-    /** Placeholder constructor to signify no constructor was found previously. */
+    /**
+     * Placeholder constructor to signify no constructor was found previously.
+     */
     private static final Constructor<?> NO_CONSTRUCTOR;
 
     ReflectionUtils reflectionUtils;
@@ -97,14 +108,18 @@ class ClassFieldCache {
             NO_CONSTRUCTOR = NoConstructor.class.getDeclaredConstructor();
         } catch (NoSuchMethodException | SecurityException e) {
             // Should not happen
-            throw new RuntimeException("Could not find or access constructor for " + NoConstructor.class.getName(),
-                    e);
+            throw new RuntimeException("Could not find or access constructor for " + NoConstructor.class.getName(), e);
         }
     }
 
-    /** Placeholder class to signify no constructor was found previously. */
+    /**
+     * Placeholder class to signify no constructor was found previously.
+     */
     private static class NoConstructor {
-        /** Constructor for NoConstructor class. */
+
+        /**
+         * Constructor for NoConstructor class.
+         */
         @SuppressWarnings("unused")
         public NoConstructor() {
             // Empty
@@ -113,35 +128,21 @@ class ClassFieldCache {
 
     /**
      * Create a class field cache.
-     * 
+     *
      * @param forDeserialization
      *            Set this to true if the cache will be used for deserialization (or both serialization and
      *            deserialization), or false if just used for serialization (for speed).
      * @param onlySerializePublicFields
      *            Set this to true if you only want to serialize public fields (ignored for deserialization).
      */
-    ClassFieldCache(final boolean forDeserialization, final boolean onlySerializePublicFields,
-            final ReflectionUtils reflectionUtils) {
+    ClassFieldCache(final boolean forDeserialization, final boolean onlySerializePublicFields, final ReflectionUtils reflectionUtils) {
         this.resolveTypes = forDeserialization;
         this.onlySerializePublicFields = !forDeserialization && onlySerializePublicFields;
         this.reflectionUtils = reflectionUtils;
     }
 
-    /**
-     * For a given resolved type, find the visible and accessible fields, resolve the types of any generically typed
-     * fields, and return the resolved fields.
-     *
-     * @param cls
-     *            the cls
-     * @return the class fields
-     */
     ClassFields get(final Class<?> cls) {
-        ClassFields classFields = classToClassFields.get(cls);
-        if (classFields == null) {
-            classToClassFields.put(cls, classFields = new ClassFields(cls, resolveTypes, onlySerializePublicFields,
-                    this, reflectionUtils));
-        }
-        return classFields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -164,8 +165,7 @@ class ClassFieldCache {
             return TreeMap.class;
         } else if (rawType == ConcurrentNavigableMap.class || rawType == ConcurrentSkipListMap.class) {
             return ConcurrentSkipListMap.class;
-        } else if (rawType == List.class || rawType == AbstractList.class || rawType == ArrayList.class
-                || rawType == Collection.class) {
+        } else if (rawType == List.class || rawType == AbstractList.class || rawType == ArrayList.class || rawType == Collection.class) {
             return ArrayList.class;
         } else if (rawType == AbstractSequentialList.class || rawType == LinkedList.class) {
             return LinkedList.class;
@@ -173,8 +173,7 @@ class ClassFieldCache {
             return HashSet.class;
         } else if (rawType == SortedSet.class || rawType == TreeSet.class) {
             return TreeSet.class;
-        } else if (rawType == Queue.class || rawType == AbstractQueue.class || rawType == Deque.class
-                || rawType == ArrayDeque.class) {
+        } else if (rawType == Queue.class || rawType == AbstractQueue.class || rawType == Deque.class || rawType == ArrayDeque.class) {
             return ArrayDeque.class;
         } else if (rawType == BlockingQueue.class || rawType == LinkedBlockingQueue.class) {
             return LinkedBlockingQueue.class;
@@ -187,75 +186,11 @@ class ClassFieldCache {
         }
     }
 
-    /**
-     * Get the concrete type of the given class, then return the default constructor for that type.
-     *
-     * @param cls
-     *            the class
-     * @return the default constructor for concrete type of class
-     * @throws IllegalArgumentException
-     *             if no default constructor is both found and accessible.
-     */
     Constructor<?> getDefaultConstructorForConcreteTypeOf(final Class<?> cls) {
-        if (cls == null) {
-            throw new IllegalArgumentException("Class reference cannot be null");
-        }
-        // Check cache
-        final Constructor<?> constructor = defaultConstructorForConcreteType.get(cls);
-        if (constructor != null) {
-            return constructor;
-        }
-        final Class<?> concreteType = getConcreteType(cls, /* returnNullIfNotMapOrCollection = */ false);
-        for (Class<?> c = concreteType; c != null
-                && (c != Object.class || cls == Object.class); c = c.getSuperclass()) {
-            try {
-                final Constructor<?> defaultConstructor = c.getDeclaredConstructor();
-                JSONUtils.makeAccessible(defaultConstructor, reflectionUtils);
-                // Store found constructor in cache
-                defaultConstructorForConcreteType.put(cls, defaultConstructor);
-                return defaultConstructor;
-            } catch (final ReflectiveOperationException | SecurityException e) {
-                // Ignore
-            }
-        }
-        throw new IllegalArgumentException("Class " + cls.getName() //
-                + " does not have an accessible default (no-arg) constructor");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the concrete type of the given class, then return the constructor for that type that takes a single
-     * integer parameter (the initial size hint, for Collection or Map). Returns null if not a Collection or Map, or
-     * there is no constructor with size hint.
-     *
-     * @param cls
-     *            the class
-     * @return the constructor with size hint for concrete type of class
-     */
     Constructor<?> getConstructorWithSizeHintForConcreteTypeOf(final Class<?> cls) {
-        // Check cache
-        final Constructor<?> constructor = constructorForConcreteTypeWithSizeHint.get(cls);
-        if (constructor == NO_CONSTRUCTOR) {
-            return null;
-        } else if (constructor != null) {
-            return constructor;
-        }
-        final Class<?> concreteType = getConcreteType(cls, /* returnNullIfNotMapOrCollection = */ true);
-        if (concreteType != null) {
-            for (Class<?> c = concreteType; c != null
-                    && (c != Object.class || cls == Object.class); c = c.getSuperclass()) {
-                try {
-                    final Constructor<?> constructorWithSizeHint = c.getDeclaredConstructor(Integer.TYPE);
-                    JSONUtils.makeAccessible(constructorWithSizeHint, reflectionUtils);
-                    // Store found constructor in cache
-                    constructorForConcreteTypeWithSizeHint.put(cls, constructorWithSizeHint);
-                    return constructorWithSizeHint;
-                } catch (final ReflectiveOperationException | SecurityException e) {
-                    // Ignore
-                }
-            }
-        }
-        constructorForConcreteTypeWithSizeHint.put(cls, NO_CONSTRUCTOR);
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

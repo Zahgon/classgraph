@@ -26,3 +26,8 @@ hs_err_pid*
 .cache*
 
 TODO-local
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

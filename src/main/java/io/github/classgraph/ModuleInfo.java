@@ -33,22 +33,32 @@ import java.net.URI;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import nonapi.io.github.classgraph.utils.Assert;
 import nonapi.io.github.classgraph.utils.CollectionUtils;
 
-/** Holds metadata about a package encountered during a scan. */
+/**
+ * Holds metadata about a package encountered during a scan.
+ */
 public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
-    /** The name of the module. */
+
+    /**
+     * The name of the module.
+     */
     private String name;
 
-    /** The classpath element. */
+    /**
+     * The classpath element.
+     */
     private transient ClasspathElement classpathElement;
 
-    /** The {@link ModuleRef}. */
+    /**
+     * The {@link ModuleRef}.
+     */
     private transient ModuleRef moduleRef;
 
-    /** The location of the module as a URI. */
+    /**
+     * The location of the module as a URI.
+     */
     private transient URI locationURI;
 
     /**
@@ -57,18 +67,25 @@ public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
      */
     private Set<AnnotationInfo> annotationInfoSet;
 
-    /** {@link AnnotationInfo} objects for any annotations on the module-info.class file, if present, else null. */
+    /**
+     * {@link AnnotationInfo} objects for any annotations on the module-info.class file, if present, else null.
+     */
     private AnnotationInfoList annotationInfo;
 
-    /** {@link PackageInfo} objects for packages found within the class, if any, else null. */
+    /**
+     * {@link PackageInfo} objects for packages found within the class, if any, else null.
+     */
     private Set<PackageInfo> packageInfoSet;
 
-    /** Set of classes in the module. */
+    /**
+     * Set of classes in the module.
+     */
     private Set<ClassInfo> classInfoSet;
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /** Deerialization constructor. */
+    /**
+     * Deerialization constructor.
+     */
     ModuleInfo() {
         // Empty
     }
@@ -87,242 +104,81 @@ public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
         this.name = classpathElement.getModuleName();
     }
 
-    /**
-     * The module name, or {@code ""} for the unnamed module.
-     *
-     * @return the module name, or {@code ""} for the unnamed module.
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The module location, or null for modules whose location is unknown.
-     *
-     * @return the module location, or null for modules whose location is unknown.
-     */
     public URI getLocation() {
-        if (locationURI == null) {
-            locationURI = moduleRef != null ? moduleRef.getLocation() : null;
-            if (locationURI == null) {
-                locationURI = classpathElement.getURI();
-            }
-        }
-        return locationURI;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The {@link ModuleRef} for this module, or null if this module was obtained from a classpath element on the
-     * traditional classpath that contained a {@code module-info.class} file.
-     *
-     * @return the {@link ModuleRef}, or null if this module was obtained from a classpath element on the
-     *         traditional classpath that contained a {@code module-info.class} file.
-     */
     public ModuleRef getModuleRef() {
-        return moduleRef;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Add a {@link ClassInfo} object to this {@link ModuleInfo}.
-     *
-     * @param classInfo
-     *            the {@link ClassInfo} object to add
-     */
     void addClassInfo(final ClassInfo classInfo) {
-        if (classInfoSet == null) {
-            classInfoSet = new HashSet<>();
-        }
-        classInfoSet.add(classInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link ClassInfo} object for the named class in this module, or null if the class was not found in
-     * this module.
-     *
-     * @param className
-     *            the class name
-     * @return the {@link ClassInfo} object for the named class in this module, or null if the class was not found
-     *         in this module.
-     */
     public ClassInfo getClassInfo(final String className) {
-        for (final ClassInfo ci : classInfoSet) {
-            if (ci.getName().equals(className)) {
-                return ci;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the list of {@link ClassInfo} objects for all classes that are members of this package.
-     *
-     * @return the list of {@link ClassInfo} objects for all classes that are members of this package.
-     */
     public ClassInfoList getClassInfo() {
-        return new ClassInfoList(classInfoSet, /* sortByName = */ true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Add a {@link PackageInfo} object to this {@link ModuleInfo}.
-     *
-     * @param packageInfo
-     *            the {@link PackageInfo} object
-     */
     void addPackageInfo(final PackageInfo packageInfo) {
-        if (packageInfoSet == null) {
-            packageInfoSet = new HashSet<>();
-        }
-        packageInfoSet.add(packageInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link PackageInfo} object for the named package in this module, or null if the package was not found
-     * in this module.
-     *
-     * @param packageName
-     *            the package name
-     * @return the {@link PackageInfo} object for the named package in this module, or null if the package was not
-     *         found in this module.
-     */
     public PackageInfo getPackageInfo(final String packageName) {
-        if (packageInfoSet == null) {
-            return null;
-        }
-        for (final PackageInfo pi : packageInfoSet) {
-            if (pi.getName().equals(packageName)) {
-                return pi;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link PackageInfo} objects for all packages that are members of this module.
-     *
-     * @return the list of {@link PackageInfo} objects for all packages that are members of this module.
-     */
     public PackageInfoList getPackageInfo() {
-        if (packageInfoSet == null) {
-            return new PackageInfoList(1);
-        }
-        final PackageInfoList packageInfoList = new PackageInfoList(packageInfoSet);
-        CollectionUtils.sortIfNotEmpty(packageInfoList);
-        return packageInfoList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     void setScanResult(final ScanResult scanResult) {
-      if (annotationInfoSet != null) {
-        for (final AnnotationInfo ai : annotationInfoSet) {
-          ai.setScanResult(scanResult);
-        }
-      }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add annotations found in a module descriptor classfile.
-     *
-     * @param moduleAnnotations
-     *            the module annotations
-     */
     void addAnnotations(final AnnotationInfoList moduleAnnotations) {
-        // Currently only class annotations are used in the module-info.class file
-        if (moduleAnnotations != null && !moduleAnnotations.isEmpty()) {
-            if (annotationInfoSet == null) {
-                annotationInfoSet = new LinkedHashSet<>();
-            }
-            annotationInfoSet.addAll(moduleAnnotations);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the annotation on this module, or null if the module does not have the annotation.
-     *
-     * @param annotation
-     *            The annotation.
-     * @return An {@link AnnotationInfo} object representing the annotation on this module, or null if the module
-     *         does not have the annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return getAnnotationInfo(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a the named annotation on this module, or null if the module does not have the named annotation.
-     *
-     * @param annotationName
-     *            The annotation name.
-     * @return An {@link AnnotationInfo} object representing the named annotation on this module, or null if the
-     *         module does not have the named annotation.
-     */
     public AnnotationInfo getAnnotationInfo(final String annotationName) {
-        return getAnnotationInfo().get(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get any annotations on the {@code package-info.class} file.
-     *
-     * @return the list of {@link AnnotationInfo} objects for annotations on the {@code package-info.class} file.
-     */
     public AnnotationInfoList getAnnotationInfo() {
-        if (annotationInfo == null) {
-            if (annotationInfoSet == null) {
-                annotationInfo = AnnotationInfoList.EMPTY_LIST;
-            } else {
-                annotationInfo = new AnnotationInfoList();
-                annotationInfo.addAll(annotationInfoSet);
-            }
-        }
-        return annotationInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this module has the annotation.
-     *
-     * @param annotation
-     *            The annotation.
-     * @return true if this module has the annotation.
-     */
     public boolean hasAnnotation(final Class<? extends Annotation> annotation) {
-        Assert.isAnnotation(annotation);
-        return hasAnnotation(annotation.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this module has the named annotation.
-     *
-     * @param annotationName
-     *            The name of an annotation.
-     * @return true if this module has the named annotation.
-     */
     public boolean hasAnnotation(final String annotationName) {
-        return getAnnotationInfo().containsName(annotationName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -------------------------------------------------------------------------------------------------------------
-
     /* (non-Javadoc)
      * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     @Override
     public int compareTo(final ModuleInfo other) {
-        final int diff = this.name.compareTo(other.name);
-        if (diff != 0) {
-            return diff;
-        }
-        final URI thisLoc = this.getLocation();
-        final URI otherLoc = other.getLocation();
-        if (thisLoc != null && otherLoc != null) {
-            return thisLoc.compareTo(otherLoc);
-        }
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -330,7 +186,7 @@ public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
      */
     @Override
     public int hashCode() {
-        return name.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -338,12 +194,7 @@ public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == this) {
-            return true;
-        } else if (!(obj instanceof ModuleInfo)) {
-            return false;
-        }
-        return this.compareTo((ModuleInfo) obj) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* (non-Javadoc)
@@ -351,6 +202,6 @@ public class ModuleInfo implements Comparable<ModuleInfo>, HasName {
      */
     @Override
     public String toString() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

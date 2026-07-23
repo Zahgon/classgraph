@@ -31,7 +31,6 @@ package nonapi.io.github.classgraph.utils;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import nonapi.io.github.classgraph.utils.VersionFinder.OperatingSystem;
 
 /**
@@ -40,10 +39,15 @@ import nonapi.io.github.classgraph.utils.VersionFinder.OperatingSystem;
  * to the many forms of Windows path weirdness.
  */
 public final class FastPathResolver {
-    /** Match %-encoded characters in URLs. */
+
+    /**
+     * Match %-encoded characters in URLs.
+     */
     private static final Pattern percentMatcher = Pattern.compile("([%][0-9a-fA-F][0-9a-fA-F])+");
 
-    /** Match custom URLs that are followed by one or two slashes. */
+    /**
+     * Match custom URLs that are followed by one or two slashes.
+     */
     private static final Pattern schemeOneOrTwoSlashMatcher = Pattern.compile("^[a-zA-Z+\\-.]+:/{1,2}");
 
     /**
@@ -67,8 +71,7 @@ public final class FastPathResolver {
      * @param buf
      *            the buf
      */
-    private static void translateSeparator(final String path, final int startIdx, final int endIdx,
-            final boolean stripFinalSeparator, final StringBuilder buf) {
+    private static void translateSeparator(final String path, final int startIdx, final int endIdx, final boolean stripFinalSeparator, final StringBuilder buf) {
         for (int i = startIdx; i < endIdx; i++) {
             final char c = path.charAt(i);
             if (c == '\\' || c == '/') {
@@ -94,9 +97,11 @@ public final class FastPathResolver {
      * @return the integer value of the character
      */
     private static int hexCharToInt(final char c) {
-        return (c >= '0' && c <= '9') ? (c - '0') //
-                : (c >= 'a' && c <= 'f') ? (c - 'a' + 10) //
-                        : (c - 'A' + 10);
+        return //
+        (c >= '0' && c <= '9') ? //
+        (c - '0') : //
+        (c >= 'a' && c <= 'f') ? //
+        (c - 'a' + 10) : (c - 'A' + 10);
     }
 
     /**
@@ -111,8 +116,7 @@ public final class FastPathResolver {
      * @param buf
      *            the buf
      */
-    private static void unescapePercentEncoding(final String path, final int startIdx, final int endIdx,
-            final StringBuilder buf) {
+    private static void unescapePercentEncoding(final String path, final int startIdx, final int endIdx, final StringBuilder buf) {
         if (endIdx - startIdx == 3 && path.charAt(startIdx + 1) == '2' && path.charAt(startIdx + 2) == '0') {
             // Fast path for "%20"
             buf.append(' ');
@@ -133,191 +137,15 @@ public final class FastPathResolver {
         }
     }
 
-    /**
-     * Parse percent encoding, e.g. "%20" -&gt; " "; convert '/' or '\\' to SEP; remove trailing separator char if
-     * present.
-     * 
-     * @param path
-     *            The path to normalize.
-     * @param isFileOrJarURL
-     *            True if this is a "file:" or "jar:" URL.
-     * @return The normalized path.
-     */
     public static String normalizePath(final String path, final boolean isFileOrJarURL) {
-        final boolean hasPercent = path.indexOf('%') >= 0;
-        if (!hasPercent && path.indexOf('\\') < 0 && !path.endsWith("/")) {
-            return path;
-        } else {
-            final int len = path.length();
-            final StringBuilder buf = new StringBuilder();
-            // Only "file:" and "jar:" URLs are %-decoded (issue 255)
-            if (hasPercent && isFileOrJarURL) {
-                // Perform '%'-decoding of path segment
-                int prevEndMatchIdx = 0;
-                final Matcher matcher = percentMatcher.matcher(path);
-                while (matcher.find()) {
-                    final int startMatchIdx = matcher.start();
-                    final int endMatchIdx = matcher.end();
-                    translateSeparator(path, prevEndMatchIdx, startMatchIdx, /* stripFinalSeparator = */ false,
-                            buf);
-                    unescapePercentEncoding(path, startMatchIdx, endMatchIdx, buf);
-                    prevEndMatchIdx = endMatchIdx;
-                }
-                translateSeparator(path, prevEndMatchIdx, len, /* stripFinalSeparator = */ true, buf);
-            } else {
-                // Fast path -- no '%', or "http(s)://" or "jrt:" URL, or non-"file:" or non-"jar:" URL
-                translateSeparator(path, 0, len, /* stripFinalSeparator = */ true, buf);
-                return buf.toString();
-            }
-            return buf.toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Strip away any "jar:" prefix from a filename URI, and convert it to a file path, handling possibly-broken
-     * mixes of filesystem and URI conventions; resolve relative paths relative to resolveBasePath.
-     * 
-     * @param resolveBasePath
-     *            The base path.
-     * @param relativePath
-     *            The path to resolve relative to the base path.
-     * @return The resolved path.
-     */
     public static String resolve(final String resolveBasePath, final String relativePath) {
-        // See: http://stackoverflow.com/a/17870390/3950982
-        // https://weblogs.java.net/blog/kohsuke/archive/2007/04/how_to_convert.html
-
-        if (relativePath == null || relativePath.isEmpty()) {
-            return resolveBasePath == null ? "" : resolveBasePath;
-        }
-
-        String prefix = "";
-        boolean isAbsolutePath = false;
-        boolean isFileOrJarURL = false;
-        int startIdx = 0;
-        boolean matchedPrefix;
-        do {
-            matchedPrefix = false;
-            if (relativePath.regionMatches(true, startIdx, "jar:", 0, 4)) {
-                // "jar:" prefix can be stripped
-                matchedPrefix = true;
-                startIdx = 4;
-                isFileOrJarURL = true;
-            } else if (relativePath.regionMatches(true, startIdx, "http://", 0, 7)) {
-                // Detect http://
-                matchedPrefix = true;
-                startIdx += 7;
-                // Force protocol name to lowercase
-                prefix += "http://";
-                // Treat the part after the protocol as an absolute path, so the domain is not treated as a directory
-                // relative to the current directory.
-                isAbsolutePath = true;
-                // Don't un-escape percent encoding etc.
-            } else if (relativePath.regionMatches(true, startIdx, "https://", 0, 8)) {
-                // Detect https://
-                matchedPrefix = true;
-                startIdx += 8;
-                prefix += "https://";
-                isAbsolutePath = true;
-            } else if (relativePath.regionMatches(true, startIdx, "jrt:", 0, 5)) {
-                // Detect jrt:
-                matchedPrefix = true;
-                startIdx += 4;
-                prefix += "jrt:";
-                isAbsolutePath = true;
-            } else if (relativePath.regionMatches(true, startIdx, "file:", 0, 5)) {
-                // Strip off "file:" prefix from relative path
-                matchedPrefix = true;
-                startIdx += 5;
-                isFileOrJarURL = true;
-            } else {
-                // Preserve the number of slashes on custom URL schemes (#420)
-                final String relPath = startIdx == 0 ? relativePath : relativePath.substring(startIdx);
-                final Matcher matcher = schemeOneOrTwoSlashMatcher.matcher(relPath);
-                if (matcher.find()) {
-                    matchedPrefix = true;
-                    final String match = matcher.group();
-                    startIdx += match.length();
-                    prefix += match;
-                    // Treat the part after the protocol as an absolute path, so the rest of the URL is not treated
-                    // as a directory relative to the current directory.
-                    isAbsolutePath = true;
-                }
-            }
-        } while (matchedPrefix);
-
-        // Handle Windows paths starting with a drive designation as an absolute path
-        if (VersionFinder.OS == OperatingSystem.Windows) {
-            if (relativePath.startsWith("//", startIdx) || relativePath.startsWith("\\\\", startIdx)) {
-                // Windows UNC path
-                startIdx += 2;
-                prefix += "//";
-                isAbsolutePath = true;
-            } else if (relativePath.length() - startIdx > 2 && Character.isLetter(relativePath.charAt(startIdx))
-                    && relativePath.charAt(startIdx + 1) == ':') {
-                // Path like "C:/xyz"
-                isAbsolutePath = true;
-            } else if (relativePath.length() - startIdx > 3
-                    && (relativePath.charAt(startIdx) == '/' || relativePath.charAt(startIdx) == '\\')
-                    && Character.isLetter(relativePath.charAt(startIdx + 1))
-                    && relativePath.charAt(startIdx + 2) == ':') {
-                // Path like "/C:/xyz"
-                isAbsolutePath = true;
-                startIdx++;
-            }
-        }
-        // Catch-all for paths starting with separator
-        if (relativePath.length() - startIdx > 1
-                && (relativePath.charAt(startIdx) == '/' || relativePath.charAt(startIdx) == '\\')) {
-            isAbsolutePath = true;
-        }
-
-        // Normalize the path, then add any UNC or URL prefix
-        String pathStr = normalizePath(startIdx == 0 ? relativePath : relativePath.substring(startIdx),
-                isFileOrJarURL);
-        if (!pathStr.equals("/")) {
-            // Remove any "!/" on end of URL
-            if (pathStr.endsWith("/")) {
-                pathStr = pathStr.substring(0, pathStr.length() - 1);
-            }
-            if (pathStr.endsWith("!")) {
-                pathStr = pathStr.substring(0, pathStr.length() - 1);
-            }
-            if (pathStr.endsWith("/")) {
-                pathStr = pathStr.substring(0, pathStr.length() - 1);
-            }
-            if (pathStr.isEmpty()) {
-                pathStr = "/";
-            }
-        }
-
-        // Sanitize path (resolve ".." sections, collapse "//" double separators, etc.)
-        String pathResolved;
-        if (isAbsolutePath || resolveBasePath == null || resolveBasePath.isEmpty()) {
-            // There is no base path to resolve against, or path is an absolute path or http(s):// URL
-            // (ignore the base path)
-            pathResolved = FileUtils.sanitizeEntryPath(pathStr, /* removeInitialSlash = */ false,
-                    /* removeFinalSlash = */ true);
-        } else {
-            // Path is a relative path -- resolve it relative to the base path
-            pathResolved = FileUtils.sanitizeEntryPath(
-                    resolveBasePath + (resolveBasePath.endsWith("/") ? "" : "/") + pathStr,
-                    /* removeInitialSlash = */ false, /* removeFinalSlash = */ true);
-        }
-
-        // Add any prefix back, e.g. "https://"
-        return prefix.isEmpty() ? pathResolved : prefix + pathResolved;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Strip away any "jar:" prefix from a filename URI, and convert it to a file path, handling possibly-broken
-     * mixes of filesystem and URI conventions. Returns null if relativePathStr is an "http(s):" path.
-     * 
-     * @param pathStr
-     *            The path to resolve.
-     * @return The resolved path.
-     */
     public static String resolve(final String pathStr) {
-        return resolve(null, pathStr);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
